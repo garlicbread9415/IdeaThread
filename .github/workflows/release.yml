@@ -1,4 +1,4 @@
-name: Release Quickboard
+name: Release IdeaThread
 on:
   push:
     branches: [main]
@@ -29,17 +29,18 @@ jobs:
           $root = $PWD.Path
           & .\desktop\build.ps1
           Set-Location $root
-          $file = Get-Item .\Quickboard.exe
+          Move-Item -LiteralPath .\Quickboard.exe -Destination .\IdeaThread.exe
+          $file = Get-Item .\IdeaThread.exe
           if ($file.Length -lt 100000) { throw 'Incomplete executable' }
           $asm = [Reflection.Assembly]::ReflectionOnlyLoadFrom($file.FullName)
           if ($asm.GetManifestResourceNames() -notcontains 'index.html') { throw 'Missing whiteboard' }
           $hash = (Get-FileHash $file.FullName -Algorithm SHA256).Hash.ToLowerInvariant()
-          "$hash  Quickboard.exe" | Set-Content SHA256SUMS.txt -Encoding ascii
+          "$hash  IdeaThread.exe" | Set-Content SHA256SUMS.txt -Encoding ascii
       - uses: actions/upload-artifact@v4
         with:
-          name: Quickboard-Windows
+          name: IdeaThread-Windows
           path: |
-            Quickboard.exe
+            IdeaThread.exe
             SHA256SUMS.txt
           if-no-files-found: error
           retention-days: 5
@@ -52,7 +53,7 @@ jobs:
     steps:
       - uses: actions/download-artifact@v4
         with:
-          name: Quickboard-Windows
+          name: IdeaThread-Windows
       - name: Publish private Windows release
         env:
           GH_TOKEN: ${{ github.token }}
@@ -65,5 +66,6 @@ jobs:
             echo "Release $tag already exists"
             exit 0
           fi
-          gh release create "$tag" Quickboard.exe SHA256SUMS.txt --target "$GITHUB_SHA" --title "Quickboard $tag for Windows" --generate-notes --notes "Download Quickboard.exe for Windows x64. Requires Microsoft Edge WebView2 Runtime. The executable is unsigned. Back up your library from the Files menu before upgrading."
+          gh release create "$tag" IdeaThread.exe SHA256SUMS.txt --target "$GITHUB_SHA" --title "IdeaThread $tag for Windows" --generate-notes --notes "Download IdeaThread.exe for Windows x64. Requires Microsoft Edge WebView2 Runtime. The executable is unsigned. Back up your library from the Files menu before upgrading."
+
 
