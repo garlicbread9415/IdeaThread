@@ -1,0 +1,1865 @@
+<!doctype html><html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Quickboard</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;overflow:hidden;font:16px "Segoe UI",sans-serif;color:#202434;background:#fafbfd;user-select:none}
+canvas{position:fixed;inset:0;width:100vw;height:100vh;touch-action:none;cursor:text;background-image:radial-gradient(#cfd6e1 1px,transparent 1.15px)}
+.panel{position:fixed;display:flex;align-items:center;gap:3px;padding:5px;border:1px solid #dde2eb;background:white;border-radius:14px;box-shadow:0 3px 10px #1c36520a,0 1px 2px #18293e09}
+header{left:18px;top:18px;font-size:17px;letter-spacing:-.6px;padding-right:15px!important}
+nav{right:18px;top:18px}footer{right:18px;bottom:18px}
+svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.8}
+.logo{width:35px;height:35px;padding:6px;border-radius:10px;background:#6af7aa;color:#103828;margin-right:6px}
+button{border:none;background:transparent;color:inherit;border-radius:9px;cursor:pointer;font:500 14px "Segoe UI",sans-serif;min-width:36px;height:36px;display:grid;place-items:center}
+button:hover{background:#dcffec;color:#045e3b}button:disabled{opacity:.32;cursor:default}
+i{height:20px;width:1px;background:#e2e6ec;margin:0 4px}
+#intro{position:fixed;left:50%;top:46%;transform:translate(-50%,-50%);text-align:center;pointer-events:none;width:100%}
+h1{font-size:clamp(29px,4vw,40px);letter-spacing:-1.6px;font-weight:600;margin:8px 0 17px}
+#intro div{display:flex;align-items:center;justify-content:center;gap:8px;color:#515e73}
+#intro svg{color:#087649;height:25px}#intro .sketch{width:150px;height:70px}
+#status{position:fixed;bottom:30px;left:22px;display:flex;align-items:center;gap:7px;font-size:14px;color:#566279;pointer-events:none}
+#hint{position:fixed;top:84px;left:50%;transform:translateX(-50%);padding:9px 16px;border-radius:18px;background:#25283a;color:white;font-size:14px;white-space:nowrap;pointer-events:none}
+textarea{position:fixed;transform-origin:top left;padding:4px 8px;resize:none;border:none;border-radius:5px;outline:2px solid #10955d;font:22px/30px "Segoe UI",sans-serif;background:#fff;color:inherit;overflow:hidden;white-space:pre}
+dialog{border:1px solid #ddd;border-radius:20px;padding:24px;color:inherit;width:min(450px,96vw)}
+dialog::backdrop{background:#23223025}dialog button{float:right}h2{margin:4px 0 22px}
+p{display:flex;justify-content:space-between;gap:12px;font-size:15px}b{font-weight:600}
+@media(max-width:480px){header{left:8px;top:8px}nav{right:8px;top:8px}header strong{display:none}header.panel{padding-right:0!important}#intro div{font-size:14px;gap:4px}footer{right:8px}#status{left:8px;font-size:12px}}
+#radial{position:fixed;width:210px;height:210px;border-radius:50%;transform:translate(-50%,-50%);background:conic-gradient(from 45deg,#fff 24.8%,#dce6df 25%,white 25.2% 49.8%,#dce6df 50%,white 50.2% 74.8%,#dce6df 75%,white 75.2% 99.8%,#dce6df);box-shadow:0 5px 28px #11251921,0 0 0 1px #dce6df;pointer-events:none}
+#radial span{position:absolute;transform:translate(-50%,-50%);display:grid;justify-items:center;gap:3px;font-size:13px;font-weight:600;border-radius:16px;padding:6px 9px}
+#radial .active,#tool{background:#6af7aa;color:#0e3825}
+#radial:after{content:"";position:absolute;left:90px;top:90px;width:30px;height:30px;border-radius:50%;background:#18332a}
+#tool{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);padding:9px 14px;border-radius:18px;font-size:14px;font-weight:600;pointer-events:none}
+@media(max-width:600px){#tool{bottom:74px}}
+
+#settings{width:min(670px,96vw);padding:24px;max-height:94vh}
+#settings button{float:none;padding:7px 11px}
+#settings label,.bar{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:14px}
+#settings label{margin:12px 0}
+#settings select,#settings input:not([type=range],[type=checkbox]){font:inherit;max-width:155px;border:1px solid #ccd8d4;border-radius:8px;padding:6px;background:white;color:inherit}
+#settings input{accent-color:#0b8152;min-width:0}
+#settings input[type=range]{width:100px}
+#settings output{width:47px;text-align:right}
+#settings small{color:#55645e;font-size:14px}
+#settings h2{margin:0}
+#settings .bar{flex-wrap:wrap}
+#settings .divider{border-top:1px solid #dde6e2;padding-top:14px;margin-top:14px}
+.layout{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:18px;margin-top:12px}
+#preview{position:relative;width:270px;height:270px;margin:auto;border-radius:50%;background:#f3f7f5;border:1px solid #dae4df}
+#preview button{position:absolute;transform:translate(-50%,-50%);display:grid;gap:3px;font-size:12px;padding:5px;width:80px;cursor:grab}
+#preview button.active,#apply{background:#6af7aa;color:#103828;font-weight:600}
+#preview b{position:absolute;inset:42%;border-radius:50%;background:#19352a;color:white;display:grid;place-items:center;font-size:12px}
+#settings fieldset{border:0;padding:0;margin:0}
+#settings fieldset[hidden]{display:none}
+#radial:after{left:50%;top:50%;transform:translate(-50%,-50%)}
+#radial span{padding:4px 6px;font-size:12px}
+@media(max-width:630px){.layout{grid-template-columns:1fr}#settings{padding:14px}header strong{display:none}}
+
+#dock{bottom:18px;left:18px}
+#swatch{width:22px;height:22px;border:2px solid white;box-shadow:0 0 0 1px #aab9b1;border-radius:50%}
+#status{left:124px}
+[popover]{position:fixed;inset:auto auto 76px 18px;margin:0;padding:12px;background:white;border:1px solid #dce6df;border-radius:14px;box-shadow:0 6px 28px #15352b18;color:#192e27;max-height:75vh}
+#palette:popover-open{display:grid;grid-template-columns:repeat(5,36px);gap:8px}
+#palette input{width:36px;height:36px}
+#actions{min-width:210px}
+#actions button,#actions label{width:100%;display:flex;align-items:center;justify-content:space-between;padding:8px;text-align:left;font-size:14px}
+#actions input[type=range]{width:100px}
+#radial.colour:after{background:black;width:31%;height:31%;border:3px solid white}
+#radial.colour span{width:28px;height:28px;box-shadow:none}
+#radial.colour span.active{background:transparent;border:3px solid white;box-shadow:0 0 0 2px #19352a}
+#preview em{height:24px;width:24px;border-radius:50%;border:1px solid #0002}
+#lockInfo{position:fixed;bottom:80px;left:18px;background:white;padding:6px 10px;border-radius:10px;font-size:14px;pointer-events:none}
+#settings [hidden]{display:none}
+@media(max-width:560px){#status{display:none}#dock{left:6px}}
+#shortcuts{width:min(620px,95vw);max-height:94vh;font-size:14px}
+#shortcuts h2{margin:0;font-size:24px}
+#shortcuts p{color:#4a6159;line-height:1.45;margin:10px 0 14px}
+#shortcuts button{float:none;padding:6px 10px;height:auto;min-height:34px;font-weight:600}
+#shortcuts label{display:flex;align-items:center;gap:5px}
+#shortcuts input{accent-color:#087649}
+#shortcuts input:not([type]),#shortcuts select,#shortcuts textarea{padding:8px;border-radius:8px;border:1px solid #cfdcd6;background:white;font:inherit;color:inherit;min-width:0}
+#shortcuts textarea{position:static;outline:none;resize:vertical;overflow:auto;white-space:pre-wrap;line-height:20px;width:100%}
+#shortcuts textarea:focus{border-color:#087649}
+#shortcuts select{max-width:200px}
+.shRow,#shOptions{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;margin:8px 0}
+#shOptions{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));background:#eff8f3;padding:10px;border-radius:10px;margin-bottom:16px}
+.pair{display:grid;grid-template-columns:minmax(68px,1fr) minmax(110px,2.6fr) 36px;gap:8px;margin:6px 0;align-items:start}
+#pairs{max-height:27vh;overflow:auto;min-height:45px;padding:2px}
+#dictDetails{margin-bottom:14px}
+#shortcuts .tools{border-top:1px solid #dce8e2;padding-top:8px;justify-content:start}
+#shMessage{color:#904025;line-height:1.4}
+#shApply{background:#6af7aa}
+#reverseHint{position:fixed;bottom:80px;right:18px;font-size:14px;border-radius:10px;padding:7px 12px;background:#19352a;color:white;pointer-events:none}
+@media(max-width:400px){nav.panel{gap:0;right:4px}nav.panel button{min-width:30px;padding:4px}header.panel{left:4px}}
+</style>
+<canvas aria-label="Brainstorming canvas"></canvas>
+<section id="intro"><svg class="sketch" viewBox="0 0 150 70"><g stroke-width="2.6"><path fill="#6af7aa" d="M10 40Q4 19 27 17C51 13 54 49 29 51Q14 53 10 40Z"/><path d="M48 34C71 -7 78 74 106 32m-15 3 16-5-2 16"/><rect x="115" y="14" width="29" height="29" rx="6" transform="rotate(10 130 28)" fill="#6af7aa"/></g></svg>
+<h1>Start with an idea</h1><div><svg viewBox="0 0 20 26"><defs><g id="mouse"><rect x="2" y="1" width="16" height="24" rx="8" fill="white"/><path d="M10 1A8 8 0 0 0 2 9V11H10Z" fill="currentColor"/></g></defs><use href="#mouse"/></svg>Click to type<i></i><svg viewBox="0 0 20 26"><use href="#mouse" transform="translate(20) scale(-1 1)"/></svg>Right-drag to connect</div></section>
+<textarea hidden wrap="off" aria-label="Edit idea"></textarea>
+<header class="panel"><svg class="logo" viewBox="0 0 24 24"><path stroke-width="2.6" d="M2 16Q12 -3 10 8L7 18Q20 -2 17 10T22 14"/></svg><button id="boards5" title="Boards, files and settings" aria-label="Boards, files and settings"><span>Quickboard</span><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button></header>
+<nav class="panel"></nav><footer class="panel"></footer>
+<div id="status"><svg viewBox="0 0 24 24"><path d="M4 6l2-3h11l4 4v13H4Zm4-3v6h8V3m-7 12 2 2 5-5"/></svg><span>Saved locally</span></div>
+<div id="hint" hidden></div><dialog><button aria-label="Close" onclick="this.parentNode.close()"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M6 18 18 6"/></svg></button><h2>Board controls</h2></dialog>
+<dialog id="settings" aria-labelledby="wheelheading">
+<div class="bar"><h2 id="wheelheading">Wheel settings</h2><select id="mode" aria-label="Wheel"><option value="tool">Tools</option><option value="colour">Colour</option><option value="object">Object actions</option></select><button id="dismiss" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M6 18 18 6"/></svg></button></div>
+<small>Select a slot to edit it, or drag two slots to swap them.</small>
+<div class="layout">
+<div id="preview"></div>
+<div><label>Directions<select id="count"><option>4</option><option>6</option><option>8</option></select></label>
+<label>Assignment<select id="assignment"></select></label>
+<fieldset id="brush"><label>Ink<input type="color" id="ink"></label>
+<label>Width<input id="weight" type="range" min="1" max="36" step=".5"><output id="pixels"></output></label></fieldset>
+<label>Hold key<select id="binding"></select></label>
+<label>Show wheel<input type="checkbox" id="visible"></label>
+</div></div>
+<div class="divider" id="sliders"></div>
+<div class="bar divider"><select id="presets" aria-label="Load preset"></select><input id="presetName" placeholder="Preset name" maxlength="30" aria-label="Preset name"><button id="storePreset">Save preset</button><button id="removePreset">Remove</button></div>
+<small id="notice" role="status">Presets and changes save on this browser when you apply.</small>
+<div class="bar divider"><button id="reset">Restore defaults</button><button id="apply">Apply changes</button></div>
+</dialog><aside id="dock" class="panel"><button id="swatchButton" title="Colour palette" aria-label="Colour palette"><span id="swatch"></span></button><button id="more" title="Object actions" aria-label="Object actions"><svg viewBox="0 0 24 24"><path stroke-width="3" d="M5 12h.1M12 12h.1M19 12h.1"/></svg></button></aside>
+<div id="lockInfo" hidden>Locked</div><div popover id="actions"></div><div popover id="palette"></div>
+<dialog id="shortcuts" aria-labelledby="shortTitle">
+<div class="shRow"><h2 id="shortTitle">Shorthand</h2><label><input type="checkbox" id="enabled"> Enabled</label></div>
+<p>Type a shortcut and press Space. Press Tab immediately to restore what you typed.</p>
+<div id="shOptions">
+<label><input type="checkbox" id="spaceTrigger"> Space</label>
+<label><input type="checkbox" id="punctuation"> Punctuation</label>
+<label><input type="checkbox" id="enterTrigger"> Enter</label>
+<label><input type="checkbox" id="preserve"> Match capitalization</label>
+<label><input type="checkbox" id="sensitive"> Case sensitive</label>
+<label><input type="checkbox" id="indicator"> Show reversal hint</label>
+</div>
+<div class="shRow"><select id="dict" aria-label="Dictionary"></select><button id="newDict">New dictionary</button><label><input id="dictOn" type="checkbox"> Use dictionary</label></div>
+<div class="shRow" id="dictDetails"><input id="dictName" aria-label="Dictionary name" maxlength="48"><button id="removeDict">Remove dictionary</button></div>
+<div class="pair"><b>Shortcut</b><b>Expansion</b></div>
+<div id="pairs"></div>
+<button id="addPair">+ Add shortcut</button>
+<div class="shRow tools"><button id="importDict">Import JSON</button><input type="file" accept=".json" id="dictFile" hidden><button id="exportDict">Export JSON</button><button id="starter">Restore starters</button></div>
+<div id="shMessage" role="status"></div>
+<div class="shRow"><button id="shCancel">Cancel</button><button id="shApply">Save changes</button></div>
+</dialog>
+<div id="reverseHint" hidden>Tab to reverse</div>
+<input id="file4" type="file" accept="image/*" multiple hidden>
+<div id="notice4" hidden role="status"></div>
+<dialog id="relation"><form id="labelForm"><h2>Connection label</h2><input id="label4" aria-label="Connection label" placeholder="Describe the relationship" maxlength="120"><div><button type="button" onclick="this.closest('dialog').close()">Cancel</button><button class="mint4">Save label</button></div></form></dialog>
+<dialog id="controls4"><h2>Board shortcuts</h2>
+<label><input type="checkbox" id="snap4"> Snap to nearby objects</label>
+<p>Hold Ctrl while dragging to bypass snapping. Wheel keys are in wheel settings.</p>
+<div id="keyRows"></div><p id="keyMsg" role="status"></p>
+<div class="buttons4"><button id="reset4">Reset</button><button onclick="this.closest('dialog').close()">Cancel</button><button id="save4" class="mint4">Save changes</button></div></dialog>
+<style>
+#status{left:206px}
+#notice4{position:fixed;top:86px;left:50%;transform:translateX(-50%);padding:10px 15px;color:white;background:#173b30;border-radius:12px;pointer-events:none}
+#controls4 button,#relation button{float:none;padding:6px 12px}
+#controls4 input{accent-color:#067446}
+#keyRows{display:grid;gap:6px;max-height:48vh;overflow:auto}
+#keyRows label,.buttons4,#labelForm div{display:flex;justify-content:space-between;align-items:center;gap:6px;font-size:14px}
+#keyRows button{background:#eff5f3;min-width:100px}
+#label4{width:100%;margin-bottom:16px;border:1px solid #c0cfc7;border-radius:8px;font:inherit;padding:9px}
+.mint4{background:#6af7aa}
+@media(max-width:460px){#dock{bottom:70px}#actions,#palette{bottom:126px}#tool{bottom:130px}#lockInfo{bottom:170px}}
+</style>
+<style>
+#mini5{inset:auto 18px 76px auto;width:180px;height:112px;border:1px solid #c9d7cf;border-radius:12px;background:#fffffff7;box-shadow:0 3px 12px #12271e12;cursor:crosshair}
+body.clean #mini5{display:none}
+#boards5{font-weight:600;font-size:16px;display:flex;gap:8px;max-width:22vw}
+#boards5 span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#boards5 svg{flex:none;width:16px}
+header.panel{padding-right:5px!important}
+#hub{width:min(610px,96vw);max-height:90vh;padding:20px}
+#hub button{float:none;padding:6px 10px;height:auto;min-height:36px}
+#hub h2{margin:0;font-size:22px}
+#hub h3{font-size:16px;margin:18px 0 10px}
+#hub .row5,#hub label{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:9px 0;font-size:14px}
+#hub label{justify-content:space-between}
+#hub .wide{flex:1;min-width:0}
+#hub .panel5{border-top:1px solid #dde7e2;margin-top:12px;padding-top:6px}
+#hub .muted{font-size:14px;color:#56665e;line-height:1.5}
+#hub input,#hub select{font:inherit;color:inherit;border:1px solid #c9d7cf;border-radius:8px;padding:8px;accent-color:#087649}
+#hub .mint,#hub .chosen{background:#6af7aa;color:#163427}
+#hub .list5{max-height:32vh;overflow:auto}
+#hub .list5 button{display:flex;align-items:center;justify-content:space-between;text-align:left;gap:12px;width:100%;overflow-wrap:anywhere;margin-bottom:3px}
+#hub .list5 small{font-weight:400;white-space:nowrap}
+#hub .tabs5{display:flex;gap:3px;flex-wrap:wrap;margin-top:12px}
+#hub .tabs5 button{border-radius:9px;background:#f0f4f2}
+#hub .tabs5 .chosen{background:#18352a;color:white}
+#hub #error5{color:#98351e;margin-top:10px;font-size:14px}
+#search5{left:50%;top:80px;transform:translateX(-50%);max-width:96vw}
+#search5[hidden]{display:none}
+#search5 input{min-width:0;width:220px;border:0;outline:none;font:inherit;padding:5px}
+#search5 span{white-space:nowrap;font-size:13px}
+body.noGrid canvas{background-image:none}
+body.paper{background:#fffdf5}
+body.clean .panel:not(#search5),body.clean #status{display:none}
+#status{left:248px}
+#fixedTools{bottom:76px;left:18px;right:auto;top:auto}
+#fixedTools:popover-open{display:grid;grid-template-columns:1fr 1fr;gap:4px}
+#fixedTools button{padding:4px 12px}
+@media(max-width:720px){#status{display:none}#boards5{max-width:16vw}}
+@media(max-width:580px){#boards5 span,header .logo{display:none}#boards5{max-width:none}#fixedTools{bottom:124px}}
+@media(max-width:395px){#dock{bottom:76px}#fixedTools{bottom:132px}}
+</style>
+<dialog id="hub" aria-label="Board menu"><div class="row5"><h2 class="wide">Quickboard</h2><button id="close5" aria-label="Close">×</button></div>
+<div class="tabs5"></div><div id="page5" class="panel5"></div><div id="error5" role="alert"></div></dialog>
+<div id="search5" class="panel" hidden><input type="search" placeholder="Find text or labels" aria-label="Search board"><span></span><button aria-label="Previous result">‹</button><button aria-label="Next result">›</button><button aria-label="Close search">×</button></div>
+<div popover id="fixedTools"></div>
+<input type="file" id="open5" accept=".quickboard,.json,application/json" hidden>
+<div id="radial" hidden></div><div id="tool" hidden></div><script>
+const $=s=>document.querySelector(s),c=$('canvas'),ctx=c.getContext('2d'),input=$('textarea'),key='quickboard.phase1'
+let items=[],sel=new Set(),past=[],future=[],x=0,y=0,z=1,g=null,edit=null,start=null,mouse={x:0,y:0},lastMiddle=0
+const snap=()=>JSON.stringify(items),id=()=>crypto.randomUUID(),find=k=>frameIndex?frameIndex.get(k):items.find(o=>o.id===k)
+function failure(){$('#status span').textContent='Save failed';$('#status').style.color='#b02032'}
+try{({items,x,y,z}=JSON.parse(localStorage.getItem(key))||{items,x,y,z})}catch{failure()}
+let viewTimer
+function save(){clearTimeout(viewTimer);viewTimer=null;storeBoard()}
+function saveView(){clearTimeout(viewTimer);viewTimer=setTimeout(save,220)}
+let greeted=false
+try{greeted=!!(localStorage.getItem(key)||localStorage.getItem('quickboard.greeted'))}catch{}
+function dismissIntro(){
+ greeted=true;$('#intro').hidden=true
+ try{localStorage.setItem('quickboard.greeted','1')}catch{}
+}
+const dismissIntroButton=document.createElement('button')
+dismissIntroButton.textContent="Don’t show again"
+dismissIntroButton.style.cssText="pointer-events:auto;margin:16px auto;color:#456059;text-decoration:underline"
+dismissIntroButton.onclick=dismissIntro
+$('#intro').append(dismissIntroButton)
+function commit(before){
+ if(!greeted&&items.length)dismissIntro()
+ if(before!==snap()){scheduleVersion();past.push(before);if(past.length>150)past.shift();future=[]}
+ save();draw()
+}
+function restore(from,to){
+ if(!from.length)return
+ to.push(snap());items=JSON.parse(from.pop());start=null;sel.clear();save();draw()
+}
+function erase(){
+ sel=new Set(selected().filter(o=>!protectedItem(o)&&!items.some(l=>l.fixed&&l.a&&(l.a.id===o.id||l.b.id===o.id))).map(o=>o.id))
+ const before=snap()
+ items=items.filter(o=>!sel.has(o.id)&&!(o.a&&(sel.has(o.a.id)||sel.has(o.b.id))))
+ sel.clear();start=null;commit(before)
+}
+function button(parent,name,path,action){
+ const el=document.createElement('button')
+ el.title=name;el.setAttribute('aria-label',name)
+ el.innerHTML=path?'<svg viewBox="0 0 24 24"><path d="'+path+'"/></svg>':name
+ el.onclick=()=>{el.blur();action()};$(parent).append(el);return el
+}
+function divide(parent){$(parent).append(document.createElement('i'))}
+const undo=button('nav','Undo','M9 5 3 11l6 6M3 11h11q7 0 7 8',()=>restore(past,future))
+const redo=button('nav','Redo','M15 5l6 6-6 6M21 11H10q-7 0-7 8',()=>restore(future,past))
+divide('nav')
+const trash=button('nav','Delete selection','M4 6h16M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7m4-7v7',erase)
+button('nav','Shorthand','M3 5h12M9 5v14M6 19h6M14 11h7m-7 4h5m-5 4h7',openShorthand)
+button('nav','Customize wheels','M3 6h5m4 0h9M3 12h11m4 0h3M3 18h3m4 0h11M8 4h4v4H8zM14 10h4v4h-4zM6 16h4v4H6z',configure)
+button('nav','Controls (?)','M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M9 9a3 3 0 1 1 5 2q-2 1-2 3M12 17v.2',()=>$('dialog').showModal())
+button('footer','Zoom out','M5 12h14',()=>zoom(z/1.2))
+const percent=button('footer','Actual size',null,()=>zoom(1))
+button('footer','Zoom in','M5 12h14M12 5v14',()=>zoom(z*1.2))
+divide('footer')
+button('footer','Fit board','M3 9V4h5m8 0h5v5m0 6v5h-5m-8 0H3v-5M8 9h8v6H8Z',fit)
+for(const [a,b] of Object.entries({'Colour / black':'Hold C / Tap C','Change shade':'Scroll while holding C','Object actions':'Hold Q','Tool wheel':'Hold Space','Use once':'Flick and release Space','Keep tool':'Flick and drag while holding Space','Rectangle / ellipse':'Drag / Alt + drag','Default tool':'Tap Space','Create or edit text':'Left-click','Finish / new line':'Enter / Shift + Enter','Reverse expansion':'Tab after shorthand','Connect right / left':'Tab / Shift + Tab','New idea below':'Ctrl + Enter','Bold / italic / underline':'Ctrl + B / I / U','Text size':'Ctrl + Shift + > or <','Connect':'Right-drag or right-click twice','Plain / two-way / dashed':'Shift / Ctrl / Alt while connecting','Add text to an arrow':'Click its free end','Reattach an end':'Drag endpoint','Board menu':'Alt + B','Find text':'Ctrl + F','Focus selection':'F','Hide controls':'H','Checkpoint':'Ctrl + S','Export':'Ctrl + E','Select an area':'Drag empty space','Edit connection label':'Double-click a line','Bend a line':'Drag its centre handle','Resize image':'Drag lower right handle','Board shortcuts':'Keyboard icon at bottom left','Toggle selection':'Shift + click','Move selection':'Drag selected idea','Pan':'Middle-drag','Zoom':'Scroll','Fit board':'0 or double middle-click','Undo / redo':'Ctrl + Z / Y','Delete selection':'Delete','Cancel':'Esc'}))$('dialog').insertAdjacentHTML('beforeend','<p>'+a+'<b>'+b+'</b></p>')
+const point=e=>({x:(e.clientX-x)/z,y:(e.clientY-y)/z}),dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y)
+function rect(n){
+ if(n.kind)return {x:n.x+n.l,y:n.y+n.t,w:n.w-n.l,h:n.h-n.t}
+ ctx.font=font(n)
+ const lines=n.text.split('\n')
+ return {x:n.x,y:n.y,w:16+Math.max(8,...lines.map(t=>ctx.measureText(t).width)),h:8+leading(n)*lines.length}
+}
+function center(p){
+ if(!p.id)return p
+ const r=rect(find(p.id));return {...r,x:r.x+r.w/2,y:r.y+r.h/2}
+}
+function boundary(a,b){
+ if(!a.w)return a
+ const dx=b.x-a.x,dy=b.y-a.y,t=.5/Math.max(Math.abs(dx)/a.w,Math.abs(dy)/a.h,.5)
+ return {x:a.x+dx*t,y:a.y+dy*t}
+}
+function ends(o){let a=center(o.a),b=center(o.b);return [boundary(a,b),boundary(b,a)]}
+function near(p,pad=0){
+ return items.findLast(o=>{
+ if(o.a||o.kind)return false
+ const r=rect(o);return p.x>=r.x-pad&&p.x<=r.x+r.w+pad&&p.y>=r.y-pad&&p.y<=r.y+r.h+pad})
+}
+function attach(p){const n=near(p,10/z)||items.findLast(o=>(o.kind==='Shapes'||isImage(o))&&inkHit(o,p));return n?{id:n.id}:p}
+function hit(p){
+ for(const o of selected())if(!o.fixed){
+ if(isImage(o)&&dist(p,{x:o.x+o.w,y:o.y+o.h})<10/z)return {o,resize:true}
+ if(o.a&&dist(p,midpoint(o))<10/z)return {o,bend:true}
+ }
+ for(const o of items)if(o.a){
+ const [a,b]=ends(o)
+ for(const [end,q] of [['b',b],['a',a]])if(dist(q,p)<11/z&&(!o[end].id||sel.has(o.id)))return {o,end}
+ }
+ const n=near(p);if(n)return {o:n}
+ for(const o of items)if(o.a){
+ if(intersects(o,{x:p.x-6/z,y:p.y-6/z,w:12/z,h:12/z}))return {o}
+ }
+ const ink=items.findLast(o=>o.kind&&inkHit(o,p));return ink?{o:ink}:{}
+}
+function line(o,active){
+ const pts=route(o),a=pts[0],b=pts.at(-1)
+ ctx.strokeStyle=o.color||'#49536a';ctx.lineWidth=o.width||2;ctx.lineCap='round'
+ ctx.beginPath();ctx.setLineDash(o.dash?[7,6]:[]);ctx.moveTo(a.x,a.y);for(const p of pts.slice(1))ctx.lineTo(p.x,p.y);ctx.stroke();ctx.setLineDash([])
+ function head(p,q){
+ const angle=Math.atan2(p.y-q.y,p.x-q.x)
+ ctx.beginPath()
+ for(const d of [-.48,.48]){ctx.moveTo(p.x,p.y);ctx.lineTo(p.x-11*Math.cos(angle+d),p.y-11*Math.sin(angle+d))}
+ ctx.stroke()
+ }
+ if(!o.plain)head(b,pts.at(-2));if(o.both)head(a,pts[1])
+ if(o.label){
+ ctx.save();const r=labelBox(o);ctx.fillStyle='#fafbfd';ctx.fillRect(r.x,r.y,r.w,r.h)
+ ctx.fillStyle=o.color||'#293b36';ctx.textBaseline='middle';ctx.fillText(o.label,r.x+6,r.y+12);ctx.restore()
+ }
+ if(active&&!o.fixed)handle(midpoint(o))
+ if(active)for(const p of [a,b]){ctx.fillStyle='white';ctx.beginPath();ctx.arc(p.x,p.y,4/z,0,7);ctx.fill();ctx.stroke()}
+}
+function box(a,b){return {x:Math.min(a.x,b.x),y:Math.min(a.y,b.y),w:Math.abs(a.x-b.x),h:Math.abs(a.y-b.y)}}
+function intersects(o,r){
+ const pad=o.a?(o.width||2)/2:o.kind?(o.width??(o.kind==='Highlighter'?18:2.6))/2:0
+ const l=r.x-pad,t=r.y-pad,right=r.x+r.w+pad,bottom=r.y+r.h+pad
+ // Clip each segment to the selection so empty corners of diagonal lines don't count.
+ function crosses(a,b){
+ let lo=0,hi=1
+ for(const [p,d,min,max] of [[a.x,b.x-a.x,l,right],[a.y,b.y-a.y,t,bottom]]){
+ if(!d){if(p<min||p>max)return false;continue}
+ const u=(min-p)/d,v=(max-p)/d
+ lo=Math.max(lo,Math.min(u,v));hi=Math.min(hi,Math.max(u,v))
+ if(lo>hi)return false
+ }
+ return true
+ }
+ if(o.a){
+ const [a,b]=ends(o)
+ function head(p,q){
+ const angle=Math.atan2(p.y-q.y,p.x-q.x)
+ return [-.48,.48].some(d=>crosses(p,{x:p.x-11*Math.cos(angle+d),y:p.y-11*Math.sin(angle+d)}))
+ }
+ const pts=route(o)
+ if(o.label){const q=labelBox(o);if(q.x<=right&&q.y<=bottom&&q.x+q.w>=l&&q.y+q.h>=t)return true}
+ return pts.some((p,i)=>i&&crosses(pts[i-1],p))||(!o.plain&&head(b,pts.at(-2)))||(o.both&&head(a,pts[1]))
+ }
+ const b=rect(o)
+ if(b.x>right||b.y>bottom||b.x+b.w<l||b.y+b.h<t)return false
+ if(!o.kind||isImage(o))return true
+ if(o.kind==='Shapes'){
+ if(!o.ellipse||!b.w||!b.h)return l<=b.x||right>=b.x+b.w||t<=b.y||bottom>=b.y+b.h
+ const rx=b.w/2,ry=b.h/2,cx=b.x+rx,cy=b.y+ry
+ const near=Math.hypot(Math.max(l-cx,cx-right,0)/rx,Math.max(t-cy,cy-bottom,0)/ry)
+ const far=Math.hypot(Math.max(cx-l,right-cx)/rx,Math.max(cy-t,bottom-cy)/ry)
+ return near<=1&&far>=1
+ }
+ let prev=o
+ for(const p of o.points){
+ const next={x:o.x+p.x,y:o.y+p.y}
+ if(crosses(prev,next))return true
+ prev=next
+ }
+ return false
+}
+function highlight(r){
+ ctx.fillStyle='#6af7aa42';ctx.strokeStyle='#087649';ctx.lineWidth=1/z
+ ctx.fillRect(r.x,r.y,r.w,r.h);ctx.strokeRect(r.x,r.y,r.w,r.h)
+}
+let frameIndex
+function visible5(o){
+ const r=rect(o),m=50
+ return x+(r.x+r.w)*z>=-m&&x+r.x*z<=innerWidth+m&&y+(r.y+r.h)*z>=-m&&y+r.y*z<=innerHeight+m
+}
+function draw(){
+ frameIndex=new Map(items.map(o=>[o.id,o]))
+ const bounds=c.getBoundingClientRect()
+ ctx.setTransform(c.width/bounds.width,0,0,c.height/bounds.height,0,0);ctx.clearRect(0,0,bounds.width,bounds.height)
+ ctx.translate(x,y);ctx.scale(z,z)
+ const step=24*z*(z<.5?4:1)
+ c.style.backgroundSize=step+'px '+step+'px';c.style.backgroundPosition=x+'px '+y+'px'
+ for(const o of items)if(o.kind&&visible5(o))paint(o);for(const o of items)if(o.a)line(o,sel.has(o.id))
+ if(start){
+ const target=g?.mode==='link'&&g.moved?attach(mouse):null
+ if(target&&dist(center(start.a),center(target))*z>4)line({...start,b:target},true)
+ else if(start.a.id)highlight(rect(find(start.a.id)))
+ else{
+ ctx.fillStyle='#087649';ctx.beginPath();ctx.arc(start.a.x,start.a.y,4/z,0,Math.PI*2);ctx.fill()
+ }
+ }
+ for(const n of items)if(!n.a&&!n.kind&&edit?.n!==n&&visible5(n)){
+ const r=rect(n)
+ if(sel.has(n.id))highlight(r)
+ ctx.fillStyle=n.color||'#202434';ctx.textBaseline='middle'
+ n.text.split('\n').forEach((t,i)=>{
+ const mid=n.y+4+(i+.5)*leading(n)
+ ctx.fillText(t,n.x+8,mid)
+ if(n.underline)ctx.fillRect(n.x+8,mid+(n.size||22)*.48,ctx.measureText(t).width,Math.max(1,(n.size||22)/16))
+ })
+ }
+ guides()
+ if(g?.mode==='area'&&g.moved)highlight(box(g.p,mouse))
+ if(edit){
+ const r=rect(edit.n)
+ Object.assign(input.style,{left:x+r.x*z+'px',top:y+r.y*z+'px',width:Math.max(90,r.w+6)+'px',height:r.h+'px',transform:'scale('+z+')'})
+ }
+ $('#intro').hidden=!!(greeted||items.length||start||g?.moved)
+ $('#hint').hidden=!start;$('#hint').textContent='Right-click the second point · Esc cancels'
+ undo.disabled=!past.length;redo.disabled=!future.length;trash.disabled=!sel.size;updateDock()
+ percent.textContent=Math.round(z*100)+'%';frameIndex=null
+ if(!mini.hidden&&!miniFrame)miniFrame=requestAnimationFrame(()=>{miniFrame=null;paintMini()})
+}
+function resize(){c.width=innerWidth*devicePixelRatio;c.height=innerHeight*devicePixelRatio;draw()}
+function zoom(v,a=innerWidth/2,b=innerHeight/2){
+ v=Math.max(.1,Math.min(4,v));x=a-(a-x)*v/z;y=b-(b-y)*v/z;z=v;saveView();draw()
+}
+function fit(){
+ let l=Infinity,t=Infinity,r=-Infinity,b=-Infinity
+ for(const o of items)for(const q of o.a?route(o):[rect(o)]){
+ l=Math.min(l,q.x);t=Math.min(t,q.y);r=Math.max(r,q.x+(q.w||0));b=Math.max(b,q.y+(q.h||0))
+ }
+ if(items.length){z=Math.max(.01,Math.min(1.5,(innerWidth-100)/(r-l||1),(innerHeight-180)/(b-t||1)));x=(innerWidth-(r+l)*z)/2;y=(innerHeight-(b+t)*z)/2}
+ else{x=y=0;z=1}
+ save();draw()
+}
+function type(n,p,edge,end){
+ const before=snap()
+ if(!n){
+ const q=edge?edge[end]:p
+ n={id:id(),size:prefs5.font,color:activeInk,x:q.x-8,y:q.y-(8+prefs5.font/2),text:''};items.push(n)
+ if(edge)edge[end]={id:n.id}
+ }
+ sel=new Set([n.id]);edit={n,before};input.style.font=font(n);input.style.lineHeight=leading(n)+'px';input.style.color=n.color||'#202434';input.style.textDecoration=n.underline?'underline':'none';input.value=n.text;input.hidden=false
+ draw();input.focus({preventScroll:true})
+ const lines=n.text.split('\n'),row=Math.max(0,Math.min(lines.length-1,Math.floor((p.y-n.y-4)/leading(n))))
+ ctx.font=font(n)
+ let i=0;while(i<lines[row].length&&ctx.measureText(lines[row].slice(0,i+1)).width<p.x-n.x-3)i++
+ const pos=i+lines.slice(0,row).reduce((s,t)=>s+t.length+1,0)
+ input.setSelectionRange(pos,pos)
+}
+function finish(cancel=false){
+ if(!edit)return
+ clearPending();const {n,before}=edit;edit=null;input.hidden=true
+ if(cancel||!n.text.trim()){items=JSON.parse(before);sel.clear()}
+ else expandGroups(sel)
+ commit(before)
+}
+input.oninput=()=>{clearPending();syncText()}
+input.onblur=()=>finish()
+window.onpagehide=()=>{finish();if(viewTimer)save()}
+function connect(p){
+ const b=attach(p),before=snap()
+ if(dist(center(start.a),center(b))*z>4)items.push({...start,b,id:id()})
+ start=null;commit(before)
+}
+c.oncontextmenu=e=>e.preventDefault()
+c.onwheel=e=>{e.preventDefault()
+ if(wheel){
+ if(wheel.kind==='colour'){wheel.level=Math.max(-2,Math.min(2,wheel.level-Math.sign(e.deltaY)));colourSegments(wheel.cfg.slots,wheel.level)}
+ return
+ }
+ if(!g){zoom(z*Math.exp(-e.deltaY*.001*prefs5.speed),e.clientX,e.clientY);mouse=point(e);draw()}}
+c.onpointerdown=e=>{
+ if(g||e.button>2)return
+ e.preventDefault();finish();closeFind()
+ const p=mouse=point(e),{o,end,bend,resize:resizing}=hit(p)
+ if(wheel){
+ choose(e)
+ if(wheel.kind!=='tool')return e.button===0?extraFinish():closeWheel()
+ if(!wheel.choice||e.button!==0){closeWheel();return}
+ if(command(wheel.choice)){closeWheel();return}
+ locked=wheel.choice;once='';closeWheel()
+ }
+ if(tool()==='Lasso'&&e.button===0&&!start){
+ c.setPointerCapture(e.pointerId);g={mode:'lasso',p,x,y,a:e.clientX,b:e.clientY,path:[p],before:snap(),base:e.shiftKey?new Set(sel):new Set()};return
+ }
+ if(tool()&&e.button===0&&!start)return beginInk(e,p)
+ let mode='area'
+ if(e.button===1)mode='pan'
+ else if(e.button===2){
+ if(start){connect(p);return}
+ sel.clear();start={color:activeInk,a:attach(p),plain:e.shiftKey,both:e.ctrlKey||e.metaKey,dash:e.altKey};mode='link'
+ }else if(start){start=null;draw();return}
+ else if(o){
+ if(e.shiftKey){const remove=sel.has(o.id);for(const k of grouped(o))remove?sel.delete(k):sel.add(k);draw();return}
+ if(!sel.has(o.id))sel=grouped(o)
+ if(protectedItem(o)){draw();return}
+ mode=resizing?'resize':bend?'bend':end?'end':'move'
+ }else if(!e.shiftKey)sel.clear()
+ c.setPointerCapture(e.pointerId)
+ g={mode,o,end,p,x,y,ratio:resizing?o.h/o.w:1,a:e.clientX,b:e.clientY,before:snap(),base:new Set(sel),alt:e.altKey}
+ draw()
+}
+function update(e){
+ mouse=point(e)
+ if(g?.mode==='ink')return stroke(mouse,e);if(!g&&(tool()||wheel)){c.style.cursor='crosshair';return}if(!g){const h=hit(mouse);c.style.cursor=start||h.end?'crosshair':h.o?'move':'text';return}
+ let dx=e.clientX-g.a,dy=e.clientY-g.b
+ if(!g.moved&&Math.hypot(dx,dy)<4)return
+ if(g.mode==='lasso'){g.path.push(mouse);g.moved=true;lassoSelect();draw();return}
+ if(g.mode==='resize'){g.o.w=Math.max(24/z,mouse.x-g.o.x);g.o.h=g.o.w*g.ratio}
+ if(g.mode==='bend'){const [a,b]=ends(g.o);g.o.bx=mouse.x-(a.x+b.x)/2;g.o.by=mouse.y-(a.y+b.y)/2}
+ if(!g.moved&&g.mode==='move'){
+ if(g.alt){
+ const copies=structuredClone(items.filter(o=>sel.has(o.id))),ids=new Map(copies.map(o=>[o.id,id()]))
+ for(const o of copies){o.id=ids.get(o.id);if(o.a)for(const q of [o.a,o.b])if(ids.has(q.id))q.id=ids.get(q.id)}
+ remapGroups(copies);items.push(...copies);sel=new Set(ids.values())
+ }
+ g.targets=[]
+ for(const o of items)if(sel.has(o.id)&&!protectedItem(o))for(const q of o.a?[o.a,o.b]:[o])if(q.x!=null)g.targets.push([q,q.x,q.y])
+ }
+ g.moved=true
+ if(g.mode==='pan'){x=g.x+dx;y=g.y+dy;c.style.cursor='grabbing'}
+ if(g.mode==='move'){
+ if(e.shiftKey)Math.abs(dx)>Math.abs(dy)?dy=0:dx=0
+ for(const [q,a,b] of g.targets){q.x=a+dx/z;q.y=b+dy/z}
+ snapMove(e)
+ }
+ if(g.mode==='end')g.o[g.end]=attach(mouse)
+ if(g.mode==='area'){
+ const r=box(g.p,mouse);sel=new Set(g.base)
+ for(const o of items){
+ if(intersects(o,r))sel.add(o.id)
+ }
+ expandGroups(sel)
+ }
+ draw()
+}
+c.onpointermove=update
+c.onpointerup=e=>{
+ if(!g)return
+ update(e)
+ const {mode,moved,o,p,end,before}=g;g=null;c.style.cursor='text'
+ if(mode==='ink'||mode==='lasso'){once='';indicate();commit(before);return}indicate();if(mode==='link'){if(moved)connect(mouse);else draw();return}
+ if(mode==='pan'&&!moved){
+ if(Date.now()-lastMiddle<350)fit()
+ lastMiddle=Date.now()
+ }
+ if(!moved){
+ if(mode==='area'&&!e.shiftKey)return type(null,p)
+ if(mode==='move'&&!o.a&&!o.kind&&!o.group)return type(o,p)
+ if(mode==='end'&&!o[end].id)return type(null,p,o,end)
+ }
+ if(mode==='end'&&moved&&dist(...ends(o))*z<4)items=JSON.parse(before)
+ commit(before)
+}
+function cancel(){
+ if(g){items=JSON.parse(g.before);x=g.x;y=g.y;g=null}
+ start=null;sel.clear();draw()
+}
+c.onpointercancel=cancel
+window.onkeydown=e=>{
+ if(document.querySelector('dialog[open]')||shDialog.open||$('[popover]:popover-open')||$('#settings').open||$('dialog').open||e.isComposing)return
+ const k=e.key.toLowerCase()
+ if(finder.contains(document.activeElement)){
+ if(k==='escape'){e.preventDefault();closeFind()}
+ return
+ }
+ if(k==='escape'&&document.body.classList.contains('clean')){document.body.classList.remove('clean');return}
+ if(edit)return typingKey(e)
+ if(k==='escape'&&!finder.hidden){closeFind();return}
+ if(!wheel&&!g&&formatKey(e))return
+ if(k==='escape'){if(wheel)return closeWheel();once=locked='';indicate();return cancel()}
+ const kind=e.code===config.key?'tool':e.code===extra.colour.key?'colour':e.code===extra.object.key?'object':null
+ if(kind&&!e.ctrlKey&&!e.metaKey&&!e.altKey){e.preventDefault();if(!e.repeat&&!g&&!start)openWheel(kind);return}
+ if(wheel)return
+ if(g)return
+ keys4(e)
+}
+const radial=$('#radial'),badge=$('#tool')
+const names=['Pen','Shapes','Highlighter','Eraser','Rectangle','Ellipse','Undo','Redo','Fit board','Empty','Lasso']
+const slot=name=>({name,color:name==='Highlighter'?'#6af7aa':'#172d26',width:name==='Highlighter'?18:2.5})
+const defaults=()=>({slots:names.slice(0,4).map(slot),key:'Space',delay:150,dead:15,radius:105,visible:true})
+const prefKey='quickboard.wheel.v1'
+let config=defaults(),presets=[],draft,library,index=0
+try{const pref=JSON.parse(localStorage.getItem(prefKey));if(pref){config=pref.config;presets=pref.presets}}catch{}
+
+const paths=['M4 20l5-1L21 7l-4-4L5 15zM14 6l4 4','M3 4h12v12H3zM15 9a6 6 0 1 1-6 7','M4 17l4 4 4-4m-7-1L16 5l5 5-11 11zM2 22h5','M3 14 14 3l7 7-11 11H9zM8 9l7 7m-5 5h11']
+paths.push('M3 5h18v14H3z','M22 12a10 8 0 1 1-20 0 10 8 0 1 1 20 0','M9 5 3 11l6 6M3 11h11q7 0 7 8','M15 5l6 6-6 6M21 11H10q-7 0-7 8','M3 9V4h5m8 0h5v5m0 6v5h-5m-8 0H3v-5','M6 12h12M12 6v12')
+paths.push('M9 18C-2 15 2 3 13 4S25 17 14 18M9 18a3 3 0 1 0 6 0a3 3 0 1 0-6 0M12 21l4 2')
+const settings=$('#settings'),preview=$('#preview'),picker=$('#assignment'),binding=$('#binding'),menu=$('#presets')
+const keyLabel=k=>k.replace('Key','')
+for(const name of names)picker.add(new Option(name,name))
+for(const k of ['Space',...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').map(l=>'Key'+l)])binding.add(new Option(keyLabel(k),k))
+function command(s){
+ if(s.name==='Undo')undo.click()
+ else if(s.name==='Redo')redo.click()
+ else if(s.name==='Fit board')fit()
+ else return false
+ return true
+}
+function icon(s){
+ const svg=document.createElementNS('http://www.w3.org/2000/svg','svg')
+ svg.setAttribute('viewBox','0 0 24 24')
+ const path=document.createElementNS(svg.namespaceURI,'path')
+ path.setAttribute('d',actionIcons[s.name]||paths[names.indexOf(s.name)])
+ svg.append(path)
+ return svg
+}
+const extraDefaults=mode=>mode==='tool'?defaults():mode==='colour'?{...defaults(),key:'KeyC',radius:130,slots:['#e53935','#f47b20','#ffcc16','#20ad55','#08bbcb','#2776ed','#903ddb','#ef579e'].map((color,i)=>({...slot(['Red','Orange','Yellow','Green','Cyan','Blue','Purple','Pink'][i]),color}))}:{...defaults(),key:'KeyQ',slots:['Duplicate','Style','Delete','Lock'].map(slot)}
+const actionIcons={
+Duplicate:'M9 9h12v12H9zM15 6V3H3v12h3',
+Style:'M4 20l5-1L21 7l-4-4L5 15zM14 6l4 4',
+Delete:'M4 6h16M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7m4-7v7',
+Lock:'M5 10h14v11H5zM8 10V7a4 4 0 0 1 8 0v3',
+Colour:'M12 2Q-4 22 12 22Q28 22 12 2Z',
+Front:'M3 9h12v12H3zM9 7V3h12v12h-4',
+Back:'M9 3h12v12H9zM7 9H3v12h12v-4'}
+let extra={colour:extraDefaults('colour'),object:extraDefaults('object')},mode='tool',drafts,activeInk=null
+try{const p=JSON.parse(localStorage.getItem(prefKey));if(p?.extra)extra=p.extra;activeInk=localStorage.getItem('qb.ink')}catch{}
+for(const m of ['colour','object']){
+ const other=m==='colour'?'object':'colour'
+ if(extra[m].key===config.key)extra[m].key=['KeyC','KeyQ','KeyV','KeyR'].find(k=>k!==config.key&&k!==extra[other].key)
+}
+const selected=()=>items.filter(o=>sel.has(o.id))
+const protectedItem=o=>o?.fixed||(o?.a&&(find(o.a.id)?.fixed||find(o.b.id)?.fixed))
+const panel=$('#actions'),swatches=$('#palette')
+function updateDock(){
+ $('#swatch').style.background=activeInk||current()?.color||'#172d26'
+ $('#more').disabled=!sel.size
+ $('#lockInfo').hidden=!selected().some(o=>o.fixed)
+}
+function change(fn){
+ const before=snap()
+ for(const o of selected())if(!o.fixed)fn(o)
+ commit(before)
+}
+function colour(value){
+ activeInk=value
+ try{localStorage.setItem('qb.ink',value)}catch{}
+ change(o=>o.color=value)
+}
+function shade(hex,level){
+ return '#'+hex.slice(1).match(/../g).map(v=>{
+ const n=parseInt(v,16)
+ return Math.round(n+(level>0?255-n:-n)*Math.abs(level)*.23).toString(16).padStart(2,'0')
+ }).join('')
+}
+function palette(){
+ swatches.replaceChildren()
+ for(const s of [{name:'Black',color:'#000000'},...extra.colour.slots]){
+ const b=document.createElement('button');b.style.background=s.color;b.title=s.name;b.setAttribute('aria-label',s.name)
+ b.onclick=()=>{colour(s.color);swatches.hidePopover()};swatches.append(b)
+ }
+ const input=document.createElement('input');input.type='color';input.value=activeInk||'#172d26';input.title='Custom ink'
+ input.onchange=()=>colour(input.value);swatches.append(input)
+ const reset=document.createElement('button')
+ reset.textContent='Use saved tool colours';reset.style.gridColumn='1 / -1'
+ reset.onclick=()=>{
+ activeInk=null
+ try{localStorage.removeItem('qb.ink')}catch{}
+ updateDock();swatches.hidePopover()
+ }
+ swatches.append(reset);swatches.showPopover()
+}
+function act(name){
+ if(!sel.size)return
+ const before=snap(),list=selected()
+ if(name==='Delete')return erase()
+ if(name==='Style')return stylePanel()
+ if(name==='Colour')return palette()
+ if(name==='Lock'){
+ const flag=!list.every(o=>o.fixed)
+ list.forEach(o=>o.fixed=flag)
+ }else if(name==='Duplicate'){
+ const copies=structuredClone(list),ids=new Map(copies.map(o=>[o.id,id()]))
+ for(const o of copies){
+ o.id=ids.get(o.id);o.fixed=false
+ for(const p of o.a?[o.a,o.b]:[o]){
+ if(p.x!=null){p.x+=24/z;p.y+=24/z}
+ else if(ids.has(p.id))p.id=ids.get(p.id)
+ else {const q=center(p);delete p.id;p.x=q.x+24/z;p.y=q.y+24/z}
+ }
+ }
+ remapGroups(copies);items.push(...copies);sel=new Set(ids.values())
+ }else if(name==='Front'||name==='Back'){
+ const rest=items.filter(o=>!sel.has(o.id))
+ items=name==='Front'?[...rest,...list]:[...list,...rest]
+ }else return
+ commit(before)
+}
+function actionPanel(){
+ panel.replaceChildren();moreActions()
+ for(const name of Object.keys(actionIcons)){
+ const b=document.createElement('button')
+ b.textContent=name==='Lock'&&selected().every(o=>o.fixed)?'Unlock':name
+ b.onclick=()=>{panel.hidePopover();act(name)};panel.append(b)
+ }
+ panel.showPopover()
+}
+function stylePanel(){
+ const targets=selected().filter(o=>!o.fixed)
+ if(!targets.length)return actionPanel()
+ panel.replaceChildren()
+ const title=document.createElement('b');title.textContent='Style';panel.append(title)
+ function control(label,type,example,prop,value,test,min,max){
+ if(!example)return
+ const row=document.createElement('label'),input=document.createElement('input')
+ row.textContent=label;input.type=type
+ if(type==='checkbox')input.checked=!!example[prop]
+ else input.value=example[prop]??value
+ if(min){input.min=min;input.max=max}
+ input.onchange=()=>change(o=>{if(test(o))o[prop]=type==='checkbox'?input.checked:type==='range'?+input.value:input.value})
+ row.append(input);panel.append(row)
+ }
+ const text=o=>!o.kind&&!o.a,stroke=o=>!isImage(o)&&(o.kind||o.a),edge=o=>o.a
+ control('Colour','color',targets[0],'color','#172d26',()=>true)
+ control('Text size','range',targets.find(text),'size',22,text,12,72)
+ control('Bold','checkbox',targets.find(text),'bold',false,text)
+ control('Italic','checkbox',targets.find(text),'italic',false,text)
+ control('Underline','checkbox',targets.find(text),'underline',false,text)
+ control('Thickness','range',targets.find(stroke),'width',3,stroke,1,36)
+ control('Dashed','checkbox',targets.find(edge),'dash',false,edge)
+ control('Hide arrowhead','checkbox',targets.find(edge),'plain',false,edge)
+ control('Both ends','checkbox',targets.find(edge),'both',false,edge)
+ panel.showPopover()
+}
+$('#more').onclick=actionPanel
+$('#swatchButton').onclick=palette
+const font=n=>(n.italic?'italic ':'')+(n.bold?'bold ':'')+(n.size||22)+'px "Segoe UI",sans-serif'
+const leading=n=>(n.size||22)+8
+function extraFinish(){
+ const {kind,choice,level,targets}=wheel
+ closeWheel()
+ if(kind==='colour'){colour(choice?shade(choice.color,level):'#000000');return}
+ if(!choice||choice.name==='Empty')return
+ sel=targets;draw();act(choice.name)
+}
+function colourSegments(slots,level=0){
+ const n=slots.length
+ radial.style.background='conic-gradient(from '+(-180/n)+'deg,'+slots.map((s,i)=>shade(s.color,level)+' '+i*360/n+'deg '+(i+1)*360/n+'deg').join(',')+')'
+}
+
+const effectiveRadius=(v=config)=>Math.max(v.slots.length===8?130:v.slots.length===6?118:90,v.radius)
+function arrange(parent,slots,r,editing){
+ parent.replaceChildren()
+ const n=slots.length
+ parent.style.background='repeating-conic-gradient(from '+(-180/n)+'deg,'+(editing?'#f3f7f5':'white')+' 0deg '+(360/n-.6)+'deg,#d5e3dc '+(360/n-.6)+'deg '+360/n+'deg)'
+ slots.forEach((s,i)=>{
+ const a=i*2*Math.PI/n,el=document.createElement(editing?'button':'span')
+ el.style.left=(50+35*Math.sin(a))+'%';el.style.top=(50-35*Math.cos(a))+'%'
+ if(editing&&mode==='colour'){
+ const dot=document.createElement('em');dot.style.background=s.color;el.append(dot,s.color)
+ }else if(!editing&&wheel?.kind==='colour'){}
+ else if(editing||s.name!=='Empty')el.append(icon(s),!editing&&s.name==='Lock'&&[...wheel?.targets||[]].every(k=>find(k)?.fixed)?'Unlock':s.name)
+ parent.append(el)
+ if(!editing)return
+ el.classList.toggle('active',index===i);el.draggable=true
+ el.onclick=()=>{index=i;refresh()}
+ el.ondragstart=e=>e.dataTransfer.setData('application/qb-slot',String(i))
+ el.ondragover=e=>e.preventDefault()
+ el.ondrop=e=>{
+ e.preventDefault()
+ const data=e.dataTransfer.getData('application/qb-slot')
+ if(!data||!slots[+data])return
+ ;[slots[i],slots[+data]]=[slots[+data],slots[i]]
+ index=i;refresh()
+ }
+ })
+ if(editing){const label=document.createElement('b');label.textContent=keyLabel(draft.key);parent.append(label)}
+ else parent.style.height=parent.style.width=2*r+'px'
+}
+function syncWheel(){
+ $('#swatchButton').title='Colour palette ('+keyLabel(extra.colour.key)+')'
+ $('#more').title='Object actions ('+keyLabel(extra.object.key)+')'
+ for(const b of document.querySelectorAll('dialog:first-of-type p b')){
+ b.dataset.original??=b.textContent
+ b.textContent=b.dataset.original.replaceAll(' C',' '+keyLabel(extra.colour.key)).replaceAll(' Q',' '+keyLabel(extra.object.key)).replaceAll('Space',keyLabel(config.key))
+ }
+}
+const sliders=[['delay','Appearance delay',0,600,10,'ms'],['dead','Centre dead zone',4,48,1,'px'],['radius','Wheel radius',90,180,1,'px']]
+for(const [prop,label,min,max,step,units] of sliders){
+ const row=document.createElement('label')
+ row.innerHTML=label+'<input type="range" id="'+prop+'" min="'+min+'" max="'+max+'" step="'+step+'"><output></output>'
+ $('#sliders').append(row)
+ row.firstElementChild.oninput=e=>{draft[prop]=+e.target.value;row.lastElementChild.textContent=draft[prop]+units}
+}
+function refresh(){
+ drafts[mode]=draft
+ picker.replaceChildren()
+ for(const name of mode==='tool'?names:[...Object.keys(actionIcons),'Empty'])picker.add(new Option(name,name))
+ picker.parentNode.hidden=mode==='colour'
+ $('#weight').parentNode.hidden=mode==='colour'
+ menu.parentNode.hidden=mode!=='tool'
+ const s=draft.slots[index]
+ $('#count').value=draft.slots.length
+ picker.value=s.name
+ $('#brush').hidden=mode==='object'||(mode==='tool'&&['Lasso','Eraser','Undo','Redo','Fit board','Empty'].includes(s.name))
+ $('#ink').value=s.color;$('#weight').value=s.width;$('#pixels').textContent=s.width+'px'
+ binding.value=draft.key;$('#visible').checked=draft.visible
+ const low=draft.slots.length===8?130:draft.slots.length===6?118:90
+ $('#radius').min=low;draft.radius=Math.max(low,draft.radius)
+ for(const [prop,,,,,units] of sliders){
+ const input=$('#'+prop);input.value=draft[prop];input.nextElementSibling.textContent=draft[prop]+units
+ }
+ arrange(preview,draft.slots,135,true)
+}
+function showLibrary(){
+ menu.replaceChildren(new Option('Load preset',''))
+ library.forEach((p,i)=>menu.add(new Option(p.name,String(i))))
+}
+function configure(){
+ closeWheel();mode=$('#mode').value='tool';drafts=structuredClone({tool:config,...extra});draft=drafts.tool;library=structuredClone(presets);index=0
+ $('#notice').textContent='Presets and changes save in this browser when you apply.'
+ $('#presetName').value='';showLibrary();refresh();settings.showModal()
+}
+$('#mode').onchange=e=>{mode=e.target.value;draft=drafts[mode];index=0;refresh()}
+$('#count').onchange=e=>{
+ const n=+e.target.value,old=draft.slots
+ const next=Array.from({length:n},(_,i)=>mode==='colour'?extraDefaults('colour').slots[i]:slot('Empty'))
+ if(n>old.length)old.forEach((s,i)=>next[Math.round(i*n/old.length)]=s)
+ else next.forEach((_,i)=>next[i]=old[Math.round(i*old.length/n)])
+ draft.slots=next;index=0;refresh()
+}
+picker.onchange=()=>{draft.slots[index]=slot(picker.value);refresh()}
+$('#ink').oninput=e=>{draft.slots[index].color=e.target.value;refresh()}
+$('#weight').oninput=e=>{$('#pixels').textContent=e.target.value+'px';draft.slots[index].width=+e.target.value}
+$('#visible').onchange=e=>draft.visible=e.target.checked
+binding.onchange=()=>{draft.key=binding.value;refresh()}
+$('#dismiss').onclick=()=>settings.close()
+$('#reset').onclick=()=>{draft=extraDefaults(mode);index=0;menu.value='';$('#presetName').value='';refresh()}
+menu.onchange=()=>{
+ if(menu.value==='')return
+ const p=library[+menu.value];draft=structuredClone(p.config);index=0;$('#presetName').value=p.name;refresh()
+}
+$('#storePreset').onclick=()=>{
+ const name=$('#presetName').value.trim()
+ if(!name){$('#notice').textContent='Enter a preset name first.';return}
+ library=library.filter(p=>p.name!==name);library.push({name,config:structuredClone(draft)})
+ showLibrary();menu.value=String(library.length-1);$('#notice').textContent='Preset ready. Apply changes to save.'
+}
+$('#removePreset').onclick=()=>{
+ if(menu.value==='')return
+ library.splice(+menu.value,1);showLibrary();$('#presetName').value='';$('#notice').textContent='Apply changes to confirm removal.'
+}
+$('#apply').onclick=()=>{
+ if(Object.keys(drafts).some(m=>drafts[m].key!==(m==='tool'?config:extra[m]).key&&Object.values(preferences.keys).includes(keyLabel(drafts[m].key)))){$('#notice').textContent='That key is assigned to a board shortcut. Change it using the keyboard icon first.';return}
+ if(new Set(Object.values(drafts).map(o=>o.key)).size!==3){$('#notice').textContent='Choose a different hold key for each wheel.';return}
+ const next={colour:drafts.colour,object:drafts.object}
+ try{localStorage.setItem(prefKey,JSON.stringify({config:drafts.tool,extra:next,presets:library}))}
+ catch{$('#notice').textContent='Could not save preferences. Check browser storage.';return}
+ config=drafts.tool;extra=next;presets=library;once=locked='';indicate();syncWheel();settings.close()
+}
+
+let wheel=null,locked='',once='',cx=innerWidth/2,cy=innerHeight/2
+const current=()=>once||locked,tool=()=>current()?.name||''
+function indicate(){
+ updateDock()
+ badge.hidden=!tool()
+ badge.textContent=tool()+(once?' · Once':' · Locked')
+ c.style.cursor=tool()?'crosshair':'text'
+}
+function closeWheel(){
+ clearTimeout(wheel?.timer);wheel=null;radial.hidden=true;indicate()
+}
+function choose(e){
+ cx=e.clientX;cy=e.clientY
+ if(!wheel)return
+ const dx=cx-wheel.x,dy=cy-wheel.y
+ const cfg=wheel.cfg,n=cfg.slots.length,i=Math.hypot(dx,dy)<cfg.dead?-1:(Math.round(Math.atan2(dx,-dy)*n/(2*Math.PI))+n)%n
+ wheel.choice=cfg.slots[i]?.name==='Empty'?null:cfg.slots[i];if(i>=0)wheel.left=true
+ Array.from(radial.children).forEach((el,j)=>el.classList.toggle('active',i===j))
+}
+window.addEventListener('pointermove',choose,true)
+function openWheel(kind='tool'){
+ if(wheel)return
+ const cfg=kind==='tool'?config:extra[kind]
+ const target=hit({x:(cx-x)/z,y:(cy-y)/z}).o
+ const targets=target&&!sel.has(target.id)?grouped(target):new Set(sel)
+ if(kind==='object'&&!targets.size)return
+ wheel={kind,cfg,targets,level:0,x:cx,y:cy,time:performance.now()}
+ radial.classList.toggle('colour',kind==='colour')
+ arrange(radial,cfg.slots,effectiveRadius(cfg),false)
+ if(kind==='colour')colourSegments(cfg.slots)
+ const margin=effectiveRadius(cfg)+3
+ choose({clientX:cx,clientY:cy})
+ radial.style.left=Math.max(margin,Math.min(innerWidth-margin,cx))+'px'
+ radial.style.top=Math.max(margin,Math.min(innerHeight-margin,cy))+'px'
+ if(cfg.visible)wheel.timer=setTimeout(()=>radial.hidden=false,cfg.delay)
+}
+window.onkeyup=e=>{
+ if(!wheel||e.code!==wheel.cfg.key)return
+ if(wheel.kind!=='tool')return extraFinish()
+ if(wheel.choice){if(!command(wheel.choice))once=wheel.choice}
+ else if(!wheel.left&&performance.now()-wheel.time<150)once=locked=''
+ closeWheel()
+}
+window.onblur=()=>{closeWheel();if(g)cancel()}
+function paint(o){
+ if(isImage(o))return paintImage(o)
+ ctx.save();ctx.translate(o.x,o.y)
+ ctx.lineJoin=ctx.lineCap='round'
+ ctx.lineWidth=o.width??(o.kind==='Highlighter'?18:2.6)
+ ctx.strokeStyle=o.kind==='Highlighter'?(o.color||'#6af7aa')+'99':o.color||'#172d26'
+ ctx.beginPath()
+ if(o.kind==='Shapes')o.ellipse?ctx.ellipse(o.w/2,o.h/2,o.w/2,o.h/2,0,0,Math.PI*2):ctx.rect(0,0,o.w,o.h)
+ else{ctx.moveTo(0,0);for(const p of o.points)ctx.lineTo(p.x,p.y)}
+ ctx.stroke();ctx.restore()
+ if(sel.has(o.id))highlight(rect(o))
+}
+function inkHit(o,p){
+ if(isImage(o))return p.x>=o.x&&p.x<=o.x+o.w&&p.y>=o.y&&p.y<=o.y+o.h
+ const r=rect(o),pad=7/z+(o.width?o.width/2:o.kind==='Highlighter'?9:1)
+ if(p.x<r.x-pad||p.y<r.y-pad||p.x>r.x+r.w+pad||p.y>r.y+r.h+pad)return false
+ if(o.ellipse&&o.kind==='Shapes')return Math.abs(Math.hypot((p.x-r.x-r.w/2)/(r.w/2||1),(p.y-r.y-r.h/2)/(r.h/2||1))-1)*Math.min(r.w,r.h)/2<=pad; if(o.kind==='Shapes')return Math.min(Math.abs(p.x-r.x),Math.abs(p.y-r.y),Math.abs(p.x-r.x-r.w),Math.abs(p.y-r.y-r.h))<=pad
+ return o.points.some((q,i)=>{
+ const a=o.points[i-1]||q,dx=q.x-a.x,dy=q.y-a.y
+ const t=Math.max(0,Math.min(1,((p.x-o.x-a.x)*dx+(p.y-o.y-a.y)*dy)/(dx*dx+dy*dy||1)))
+ return Math.hypot(p.x-o.x-a.x-t*dx,p.y-o.y-a.y-t*dy)<=pad
+ })
+}
+function stroke(p,e){
+ const o=g.ink
+ if(!o){
+ const target=hit(p).o
+ if(target&&!protectedItem(target)&&!items.some(l=>l.fixed&&l.a&&(l.a.id===target.id||l.b.id===target.id)))items=items.filter(n=>n!==target&&!(n.a&&(n.a.id===target.id||n.b.id===target.id)))
+ }else if(o.kind==='Shapes'){
+ let dx=p.x-g.p.x,dy=p.y-g.p.y
+ if(e.shiftKey){const s=Math.max(Math.abs(dx),Math.abs(dy));dx=s*Math.sign(dx||1);dy=s*Math.sign(dy||1)}
+ Object.assign(o,box(g.p,{x:g.p.x+dx,y:g.p.y+dy}))
+ }else{
+ const q={x:p.x-o.x,y:p.y-o.y}
+ o.points.push(q);o.l=Math.min(o.l,q.x);o.t=Math.min(o.t,q.y);o.w=Math.max(o.w,q.x);o.h=Math.max(o.h,q.y)
+ }
+ draw()
+}
+function beginInk(e,p){
+ sel.clear();c.setPointerCapture(e.pointerId)
+ g={mode:'ink',p,x,y,before:snap()}
+ if(tool()!=='Eraser'){
+ g.ink={id:id(),kind:['Rectangle','Ellipse'].includes(tool())?'Shapes':tool(),color:activeInk||current().color,width:current().width,ellipse:tool()==='Ellipse'||(tool()==='Shapes'&&e.altKey),...p,w:0,h:0,l:0,t:0,points:[{x:0,y:0}]}
+ items.push(g.ink)
+ }
+ stroke(p,e)
+}
+
+const shKey='quickboard.shorthand.v1',shDialog=$('#shortcuts')
+const groups=()=>[
+ {name:'General',on:true,pairs:[['bc','because'],['w/','with'],['w/o','without'],['sth','something'],['ppl','people'],['imp','important'],['eg','for example'],['there4','therefore']]},
+ {name:'Symbols',on:true,pairs:[['->','→'],['<-','←'],['<->','↔'],['=>','⇒'],['!=','≠'],['>=','≥'],['<=','≤'],['...','…']]},
+ {name:'Templates',on:true,pairs:[[';pros','Pros:\n• \n\nCons:\n• '],[';swot','Strengths:\nWeaknesses:\nOpportunities:\nThreats:']]}
+]
+const settingsKeys=['enabled','spaceTrigger','punctuation','enterTrigger','preserve','sensitive','indicator']
+let shorthand={enabled:false,spaceTrigger:true,punctuation:false,enterTrigger:false,preserve:true,sensitive:false,indicator:true,groups:groups()}
+let pending=null,working,groupIndex=0
+function validateGroups(list){
+ if(!Array.isArray(list)||!list.length)throw Error('Choose a Quickboard dictionary export.')
+ for(const d of list){
+ if(typeof d?.name!=='string'||!d.name.trim()||typeof d.on!=='boolean'||!Array.isArray(d.pairs))throw Error('Each dictionary needs a name and a shortcut list.')
+ for(const pair of d.pairs)if(!Array.isArray(pair)||pair.length!==2||pair.some(t=>typeof t!=='string'||!t)||/\s/.test(pair[0]))throw Error('Enter both fields for each shortcut. Shortcuts cannot contain spaces.')
+ }
+}
+try{const saved=JSON.parse(localStorage.getItem(shKey));if(saved){validateGroups(saved.groups);shorthand=saved}}catch{}
+function message(text){$('#shMessage').textContent=text}
+function renderPairs(){
+ const list=$('#pairs'),d=working[groupIndex]
+ list.replaceChildren()
+ d.pairs.forEach((pair,i)=>{
+ const row=document.createElement('div');row.className='pair'
+ const a=document.createElement('input'),b=document.createElement('textarea'),del=document.createElement('button')
+ a.value=pair[0];b.value=pair[1];b.rows=Math.min(4,b.value.split('\n').length)
+ a.setAttribute('aria-label','Shortcut '+(i+1));b.setAttribute('aria-label','Expansion '+(i+1))
+ a.oninput=()=>pair[0]=a.value;b.oninput=()=>pair[1]=b.value
+ del.textContent='×';del.setAttribute('aria-label','Remove shortcut '+(i+1))
+ del.onclick=()=>{d.pairs.splice(i,1);renderPairs()}
+ row.append(a,b,del);list.append(row)
+ })
+}
+function showGroup(i){
+ groupIndex=i;const d=working[i],menu=$('#dict')
+ menu.replaceChildren(...working.map((v,j)=>new Option(v.name,j)))
+ menu.value=i;$('#dictName').value=d.name;$('#dictOn').checked=d.on
+ $('#removeDict').disabled=working.length===1
+ renderPairs();$('#pairs').scrollTop=0;message('')
+}
+function openShorthand(){
+ for(const k of settingsKeys)$('#'+k).checked=shorthand[k]
+ working=structuredClone(shorthand.groups);showGroup(0);shDialog.showModal()
+}
+$('#dict').onchange=e=>showGroup(+e.target.value)
+$('#dictName').oninput=e=>{$('#dict').options[groupIndex].text=working[groupIndex].name=e.target.value}
+$('#dictOn').onchange=e=>working[groupIndex].on=e.target.checked
+$('#newDict').onclick=()=>{working.push({name:'Custom '+(working.length+1),on:true,pairs:[]});showGroup(working.length-1);$('#dictName').select()}
+$('#removeDict').onclick=()=>{working.splice(groupIndex,1);showGroup(0)}
+$('#addPair').onclick=()=>{working[groupIndex].pairs.push(['','']);renderPairs();$('#pairs').lastElementChild.firstChild.focus()}
+$('#starter').onclick=()=>{
+ for(const d of groups()){
+ const target=working.find(v=>v.name===d.name)
+ if(!target)working.push(d)
+ else for(const pair of d.pairs)if(!target.pairs.some(p=>p[0]===pair[0]))target.pairs.push(pair)
+ }
+ showGroup(0);message('Missing starter entries restored. Existing entries were kept.')
+}
+$('#shCancel').onclick=()=>shDialog.close()
+$('#shApply').onclick=()=>{
+ try{
+ validateGroups(working)
+ const next={groups:working}
+ for(const k of settingsKeys)next[k]=$('#'+k).checked
+ if(next.enabled&&!next.spaceTrigger&&!next.enterTrigger&&!next.punctuation)throw Error('Select at least one expansion trigger.')
+ const seen=new Set()
+ for(const d of working)if(d.on)for(const [a] of d.pairs){
+ const k=next.sensitive?a:a.toLowerCase()
+ if(seen.has(k))throw Error('Duplicate shortcut “'+a+'”. Edit it or disable one dictionary.')
+ seen.add(k)
+ }
+ localStorage.setItem(shKey,JSON.stringify(next));shorthand=next;shDialog.close()
+ }catch(err){message(err.message)}
+}
+$('#exportDict').onclick=()=>{
+ try{validateGroups(working)}catch(err){message(err.message);return}
+ const a=document.createElement('a')
+ a.href=URL.createObjectURL(new Blob([JSON.stringify(working,null,2)],{type:'application/json'}))
+ a.download='quickboard-dictionaries.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)
+}
+$('#importDict').onclick=()=>$('#dictFile').click()
+$('#dictFile').onchange=async e=>{
+ const file=e.target.files[0];e.target.value='';if(!file)return
+ try{
+ const list=JSON.parse(await file.text());validateGroups(list)
+ const i=working.length
+ working.push(...list.map(d=>({...d,on:false})));showGroup(i)
+ message('Imported dictionaries are off. Enable the ones you want to use, then save.')
+ }catch(err){message('Import failed. '+err.message)}
+}
+function clearPending(){pending=null;$('#reverseHint').hidden=true}
+function replaceRange(from,to,value){
+ input.setSelectionRange(from,to)
+ if(!document.execCommand('insertText',false,value))input.setRangeText(value,from,to,'end')
+ syncText()
+}
+function expand(trigger){
+ const end=input.selectionStart
+ if(end!==input.selectionEnd||!shorthand.enabled)return false
+ const prefix=input.value.slice(0,end)
+ let match
+ for(const d of shorthand.groups)if(d.on)for(const pair of d.pairs){
+ const [shortcut]=pair,raw=prefix.slice(-shortcut.length)
+ if(match&&match.raw.length>=raw.length)continue
+ if(shorthand.sensitive?raw!==shortcut:raw.toLowerCase()!==shortcut.toLowerCase())continue
+ const from=end-raw.length
+ if(/[\p{L}\p{N}_]/u.test(prefix[from-1]||''))continue
+ match={from,raw,text:pair[1]}
+ }
+ if(!match)return false
+ let {from,raw,text}=match
+ if(shorthand.preserve&&raw.toUpperCase()!==raw.toLowerCase()){
+ if(raw===raw.toUpperCase())text=text.toUpperCase()
+ else if(raw[0]!==raw[0].toLowerCase())text=text[0].toUpperCase()+text.slice(1)
+ }
+ replaceRange(from,end,text+trigger)
+ pending={from,end:input.selectionEnd,raw:raw+trigger}
+ $('#reverseHint').hidden=!shorthand.indicator
+ return true
+}
+function syncText(){
+ if(!edit)return
+ const n=edit.n;n.text=input.value
+ if(edit.anchor!=null){
+ n.x=edit.anchor-Math.max(90,rect(n).w)
+ if(x+n.x*z<18)x=18-n.x*z
+ }
+ input.style.font=font(n);input.style.lineHeight=leading(n)+'px'
+ input.style.textDecoration=n.underline?'underline':'none'
+ draw()
+}
+function branch(direction){
+ if(!edit.n.text.trim())return
+ const parent=edit.n,r=rect(parent)
+ finish()
+ const left=direction<0,below=direction===0
+ const px=below?r.x:left?r.x-90-96:r.x+r.w+96
+ let py=below?r.y+r.h+26:r.y
+ const occupied=items.filter(o=>!o.a&&!o.kind).map(rect).sort((a,b)=>a.y-b.y)
+ for(const b of occupied){
+ if(px<b.x+b.w+12&&px+90>b.x-12&&py<b.y+b.h+12&&py+leading(parent)+8>b.y-12)py=b.y+b.h+26
+ }
+ type(null,{x:px+8,y:py+19})
+ const n=edit.n
+ for(const key of ['bold','italic','size','underline','color'])n[key]=parent[key]
+ if(left)edit.anchor=r.x-96
+ if(!below)items.push({id:id(),a:{id:parent.id},b:{id:n.id},color:activeInk})
+ syncText()
+ const margin=80
+ const sx=x+n.x*z,sy=y+n.y*z
+ x+=Math.max(18,Math.min(innerWidth-160,sx))-sx
+ y+=Math.max(margin,Math.min(innerHeight-margin-leading(n)*z,sy))-sy
+ draw()
+}
+function formatKey(e){
+ if(!(e.ctrlKey||e.metaKey)||e.altKey)return false
+ const prop={b:'bold',i:'italic',u:'underline'}[e.key.toLowerCase()]
+ const delta=e.shiftKey?(e.code==='Period'?2:e.code==='Comma'?-2:0):0
+ if(!prop&&!delta)return false
+ const targets=edit?[edit.n]:selected().filter(o=>!o.kind&&!o.a&&!o.fixed)
+ if(!targets.length)return false
+ e.preventDefault()
+ const before=snap(),flag=!targets.every(n=>n[prop])
+ for(const n of targets){
+ if(prop)n[prop]=flag
+ else n.size=Math.max(12,Math.min(72,(n.size||22)+delta))
+ }
+ if(edit)syncText();else commit(before)
+ return true
+}
+function typingKey(e){
+ if(e.key==='Tab'&&!e.ctrlKey&&!e.altKey&&!e.metaKey){
+ e.preventDefault()
+ if(!e.shiftKey&&pending&&input.selectionStart===pending.end&&input.selectionEnd===pending.end){
+ const p=pending;clearPending();replaceRange(p.from,p.end,p.raw)
+ }else branch(e.shiftKey?-1:1)
+ return
+ }
+ if(['Shift','Control','Alt','Meta'].includes(e.key))return
+ clearPending()
+ if(formatKey(e))return
+ if(e.key==='Escape'){e.preventDefault();finish(true);return}
+ if(e.key==='Enter'&&!e.shiftKey){
+ e.preventDefault()
+ if(shorthand.enterTrigger)expand('')
+ if(e.ctrlKey||e.metaKey)branch(0);else finish()
+ return
+ }
+ if(e.ctrlKey||e.metaKey||e.altKey)return
+ if((e.key===' '&&shorthand.spaceTrigger)||(shorthand.punctuation&&/^[.,!?;:]$/.test(e.key))){
+ if(expand(e.key))e.preventDefault()
+ }
+}
+input.onpointerdown=clearPending
+input.onselectionchange=()=>{if(pending&&(input.selectionStart!==pending.end||input.selectionEnd!==pending.end))clearPending()}
+
+const isImage=o=>o.kind==='Image'
+const pictures=new Map()
+let database
+function imageStore(){
+ if(!database)database=new Promise((resolve,reject)=>{
+ const req=indexedDB.open('quickboard-media',1)
+ req.onupgradeneeded=()=>req.result.createObjectStore('images')
+ req.onsuccess=()=>resolve(req.result)
+ req.onerror=()=>reject(req.error)
+ })
+ return database
+}
+async function imageRecord(k,blob){
+ const db=await imageStore()
+ return new Promise((resolve,reject)=>{
+ const tx=db.transaction('images',blob?'readwrite':'readonly'),store=tx.objectStore('images')
+ const req=blob?store.put(blob,k):store.get(k)
+ tx.oncomplete=()=>resolve(req.result);tx.onabort=()=>reject(tx.error)
+ })
+}
+function notifyBoard(text){
+ const b=$('#notice4');b.textContent=text;b.hidden=false
+ clearTimeout(notifyBoard.timer);notifyBoard.timer=setTimeout(()=>b.hidden=true,3200)
+}
+async function loadImage(k){
+ pictures.set(k,null)
+ try{
+ const blob=await imageRecord(k)
+ if(!blob)throw Error()
+ pictures.set(k,await createImageBitmap(blob));draw()
+ }catch{notifyBoard('Could not load a saved image.')}
+}
+function paintImage(o){
+ if(!pictures.has(o.asset))loadImage(o.asset)
+ const img=pictures.get(o.asset)
+ if(img)ctx.drawImage(img,o.x,o.y,o.w,o.h)
+ else{ctx.fillStyle='#d6e4dc';ctx.fillRect(o.x,o.y,o.w,o.h)}
+ if(sel.has(o.id)){
+ ctx.strokeStyle='#087649';ctx.lineWidth=2/z;ctx.strokeRect(o.x,o.y,o.w,o.h)
+ if(!o.fixed)handle({x:o.x+o.w,y:o.y+o.h})
+ }
+}
+async function insertImages(files,p){
+ const destination=catalog.active
+ finish()
+ let i=0
+ for(const file of files){
+ if(!file.type.startsWith('image/'))continue
+ try{
+ const asset=id(),bitmap=await createImageBitmap(file)
+ await imageRecord(asset,file);if(destination!==catalog.active)return; pictures.set(asset,bitmap)
+ const scale=Math.min(1,innerWidth*.5/bitmap.width,innerHeight*.55/bitmap.height)/z
+ const w=bitmap.width*scale,h=bitmap.height*scale,before=snap()
+ const o={id:id(),asset,kind:'Image',x:p.x-w/2+i*22/z,y:p.y-h/2+i*22/z,w,h,l:0,t:0}
+ items.push(o);if(!i++)sel.clear();sel.add(o.id);commit(before)
+ }catch{notifyBoard('Image could not be stored. Try a smaller PNG or JPEG.')}
+ }
+}
+const middle=()=>({x:(innerWidth/2-x)/z,y:(innerHeight/2-y)/z})
+$('#file4').onchange=e=>{insertImages([...e.target.files],middle());e.target.value=''}
+c.ondragover=e=>e.preventDefault()
+c.ondrop=e=>{e.preventDefault();insertImages([...e.dataTransfer.files],point(e))}
+function handle(p){
+ ctx.fillStyle='white';ctx.strokeStyle='#087649';ctx.lineWidth=1.8/z
+ ctx.beginPath();ctx.arc(p.x,p.y,5/z,0,Math.PI*2);ctx.fill();ctx.stroke()
+}
+function midpoint(o){
+ const [a,b]=ends(o)
+ return {x:(a.x+b.x)/2+(o.bx||0),y:(a.y+b.y)/2+(o.by||0)}
+}
+function route(o){
+ const [a,b]=ends(o)
+ if(!o.bx&&!o.by)return [a,b]
+ const count=Math.min(128,Math.max(16,Math.ceil(Math.sqrt(Math.hypot(o.bx,o.by)*z)*3)))
+ return Array.from({length:count+1},(_,i)=>{
+ const t=i/count,u=1-t
+ return {x:a.x*u+b.x*t+4*t*u*(o.bx||0),y:a.y*u+b.y*t+4*t*u*(o.by||0)}
+ })
+}
+function labelBox(o){
+ const p=midpoint(o)
+ ctx.font='15px "Segoe UI",sans-serif'
+ const w=ctx.measureText(o.label||'').width+12
+ return {x:p.x-w/2,y:p.y-12,w,h:24}
+}
+function editLabel(o){
+ if(!o||o.fixed)return
+ const field=$('#label4'),dialog=$('#relation')
+ field.value=o.label||''
+ $('#labelForm').onsubmit=e=>{
+ e.preventDefault();const before=snap();o.label=field.value.trim();dialog.close();commit(before)
+ }
+ dialog.showModal();field.select()
+}
+c.ondblclick=e=>{
+ if(tool()||edit||g)return
+ const o=hit(point(e)).o
+ if(o?.a)editLabel(o)
+ else if(o?.group&&!o.kind&&!o.fixed)type(o,point(e))
+}
+function expandGroups(set){
+ const groups=new Set(items.filter(o=>o.group&&set.has(o.id)).map(o=>o.group))
+ for(const o of items)if(groups.has(o.group))set.add(o.id)
+ return set
+}
+function grouped(o){return expandGroups(new Set([o.id]))}
+function groupSelection(split){
+ const list=selected()
+ if(list.some(o=>o.fixed))return notifyBoard('Unlock the selection first.')
+ if(!split&&list.length<2)return notifyBoard('Select at least two objects to group.')
+ const tag=id()
+ change(o=>{if(split)delete o.group;else o.group=tag})
+}
+function remapGroups(copies){
+ const tags=new Map()
+ for(const o of copies)if(o.group){
+ if(!tags.has(o.group))tags.set(o.group,id())
+ o.group=tags.get(o.group)
+ }
+}
+function unitBoxes(){
+ const groups=new Map()
+ for(const o of selected()){
+ if(o.a||o.fixed)continue
+ const key=o.group||o.id,r=rect(o)
+ if(!groups.has(key))groups.set(key,{list:[],x:Infinity,y:Infinity,right:-Infinity,bottom:-Infinity})
+ const b=groups.get(key);b.list.push(o);b.x=Math.min(b.x,r.x);b.y=Math.min(b.y,r.y)
+ b.right=Math.max(b.right,r.x+r.w);b.bottom=Math.max(b.bottom,r.y+r.h)
+ b.w=b.right-b.x;b.h=b.bottom-b.y
+ }
+ return [...groups.values()]
+}
+function layoutSelection(kind){
+ const units=unitBoxes()
+ if(units.length<2)return notifyBoard('Select two or more unlocked objects or groups.')
+ const before=snap(),left=Math.min(...units.map(b=>b.x)),top=Math.min(...units.map(b=>b.y))
+ const right=Math.max(...units.map(b=>b.right)),bottom=Math.max(...units.map(b=>b.bottom))
+ const cols=Math.ceil(Math.sqrt(units.length)),w=Math.max(...units.map(b=>b.w))+45,h=Math.max(...units.map(b=>b.h))+40
+ units.sort((a,b)=>a.y-b.y||a.x-b.x).forEach((b,i)=>{
+ let dx=0,dy=0
+ if(kind==='Tidy'){dx=left+i%cols*w-b.x;dy=top+Math.floor(i/cols)*h-b.y}
+ if(kind==='Left')dx=left-b.x
+ if(kind==='Right')dx=right-b.right
+ if(kind==='Centre')dx=(left+right-b.w)/2-b.x
+ if(kind==='Top')dy=top-b.y
+ if(kind==='Bottom')dy=bottom-b.bottom
+ if(kind==='Middle')dy=(top+bottom-b.h)/2-b.y
+ for(const o of b.list){o.x+=dx;o.y+=dy}
+ })
+ commit(before)
+}
+function nudge(dx,dy){
+ const before=snap()
+ for(const o of selected())if(!protectedItem(o))for(const p of o.a?[o.a,o.b]:[o])if(p.x!=null){p.x+=dx;p.y+=dy}
+ commit(before)
+}
+function snapMove(e){
+ g.guides=[]
+ if(!preferences.snap||e.ctrlKey||e.metaKey||!g.o||g.o.a)return
+ const source=rect(g.o)
+ for(const axis of ['x','y']){
+ const size=axis==='x'?'w':'h'
+ if(e.shiftKey&&((axis==='x')!==(Math.abs(e.clientX-g.a)>Math.abs(e.clientY-g.b))))continue
+ let best=prefs5.brush/z,delta,at
+ for(const o of items)if(!o.a&&!sel.has(o.id)){
+ const b=rect(o)
+ for(const f of [0,.5,1])for(const k of [0,.5,1]){
+ if((f===.5)!==(k===.5))continue
+ const guide=b[axis]+b[size]*f,d=guide-source[axis]-source[size]*k
+ if(Math.abs(d)<best){best=Math.abs(d);delta=d;at=guide}
+ }
+ }
+ if(delta!=null){
+ for(const [p] of g.targets)p[axis]+=delta
+ g.guides.push({axis,at})
+ }
+ }
+}
+function guides(){
+ if(!g)return
+ ctx.save();ctx.lineWidth=1.4/z;ctx.strokeStyle='#09895c';ctx.setLineDash([5/z,4/z])
+ for(const {axis,at} of g.guides||[]){
+ ctx.beginPath()
+ if(axis==='x'){ctx.moveTo(at,-y/z);ctx.lineTo(at,(innerHeight-y)/z)}
+ else{ctx.moveTo(-x/z,at);ctx.lineTo((innerWidth-x)/z,at)}
+ ctx.stroke()
+ }
+ if(g.mode==='lasso'){
+ ctx.beginPath();for(const p of g.path)ctx.lineTo(p.x,p.y)
+ ctx.closePath();ctx.fillStyle='#6af7aa30';ctx.fill();ctx.stroke()
+ }
+ ctx.restore()
+}
+function lassoSelect(){
+ const path=g.path
+ if(path.length<3)return
+ sel=new Set(g.base)
+ const inside=p=>{
+ let yes=false
+ for(let i=0,j=path.length-1;i<path.length;j=i++){
+ const a=path[i],b=path[j]
+ if((a.y>p.y)!==(b.y>p.y)&&p.x<(b.x-a.x)*(p.y-a.y)/(b.y-a.y)+a.x)yes=!yes
+ }
+ return yes
+ }
+ for(const o of items){
+ const b=o.a?null:rect(o)
+ const points=o.a?route(o):o.points&&o.kind!=='Shapes'?o.points.map(p=>({x:p.x+o.x,y:p.y+o.y})):[{x:b.x+b.w/2,y:b.y+b.h/2},b,{x:b.x+b.w,y:b.y+b.h},{x:b.x,y:b.y+b.h},{x:b.x+b.w,y:b.y}]
+ if(points.some(inside)||path.some(p=>intersects(o,{...p,w:0,h:0})))sel.add(o.id)
+ }
+ expandGroups(sel)
+}
+const defaultKeys={'Minimap':'M','Origin':'Home','Find':'Ctrl+F','Focus selection':'F','Hide controls':'H','Save checkpoint':'Ctrl+S','Board menu':'Alt+B','Export':'Ctrl+E','Group':'Ctrl+G','Ungroup':'Ctrl+Shift+G','Lock':'Shift+L','Duplicate':'Ctrl+D','Select all':'Ctrl+A','Tidy':'T','Front':'Ctrl+]','Back':'Ctrl+[','Reverse':'R','Straighten':'S','Label':'F2','Lasso':'L','Insert image':'Alt+I','Fit board':'0','Actual size':'1','Delete':'Delete','Undo':'Ctrl+Z','Redo':'Ctrl+Y'}
+const pref4='quickboard.controls.v1'
+let preferences={keys:{...defaultKeys},snap:true},keyDraft,recording
+try{const p=JSON.parse(localStorage.getItem(pref4));if(p)preferences={keys:{...defaultKeys,...p.keys},snap:p.snap}}catch{}
+const prefsDialog=$('#controls4')
+function combo(e){
+ const key=e.key.length===1?e.key.toUpperCase():e.key
+ return (e.ctrlKey||e.metaKey?'Ctrl+':'')+(e.altKey?'Alt+':'')+(e.shiftKey?'Shift+':'')+key
+}
+function wheelKeys(){return [config,extra.colour,extra.object].map(o=>keyLabel(o.key))}
+function keyRows(){
+ const host=$('#keyRows');host.replaceChildren()
+ for(const name in keyDraft){
+ const row=document.createElement('label'),b=document.createElement('button')
+ row.textContent=name;b.textContent=recording===name?'Press a key':keyDraft[name]||'Unassigned'
+ b.onclick=()=>{recording=name;keyRows()}
+ row.append(b);host.append(row)
+ }
+}
+function editKeys(){
+ keyDraft={...preferences.keys};recording=null;$('#snap4').checked=preferences.snap
+ for(const name in keyDraft)if(wheelKeys().includes(keyDraft[name]))keyDraft[name]=''
+ $('#keyMsg').textContent='Choose a shortcut and press its new keys. Backspace clears it.'
+ keyRows();prefsDialog.showModal()
+}
+prefsDialog.onkeydown=e=>{
+ if(!recording)return
+ e.preventDefault();e.stopPropagation()
+ if(['Shift','Control','Alt','Meta'].includes(e.key))return
+ if(e.key==='Escape'){recording=null;keyRows();return}
+ const key=combo(e)
+ if(e.key!=='Backspace'&&(wheelKeys().includes(key)||[' ','Tab','Enter','?','Ctrl+X','Ctrl+C','Ctrl+V','Ctrl+B','Ctrl+I','Ctrl+U','Ctrl+Shift+Z'].includes(key)||e.key.startsWith('Arrow')||Object.entries(keyDraft).some(([n,k])=>k===key&&n!==recording))){
+ $('#keyMsg').textContent='That shortcut is already in use. Choose another.';return
+ }
+ keyDraft[recording]=e.key==='Backspace'?'':key;recording=null;keyRows();$('#keyMsg').textContent='Save changes to apply your shortcuts.'
+}
+$('#save4').onclick=()=>{
+ preferences={snap:$('#snap4').checked,keys:keyDraft}
+ try{localStorage.setItem(pref4,JSON.stringify(preferences))}catch{notifyBoard('Shortcut changes will last for this session only.')}
+ prefsDialog.close()
+}
+$('#reset4').onclick=()=>{recording=null;keyDraft={...defaultKeys};for(const name in keyDraft)if(wheelKeys().includes(keyDraft[name]))keyDraft[name]='';keyRows();$('#snap4').checked=true}
+function run4(name){
+ switch(name){
+ case 'Group':case 'Ungroup':return groupSelection(name==='Ungroup')
+ case 'Minimap':return toggleMini()
+ case 'Origin':x=y=0;z=1;save();return draw()
+ case 'Board menu':return openHub()
+ case 'Export':return openHub('Files')
+ case 'Find':return openFind()
+ case 'Focus selection':return focusSelection()
+ case 'Hide controls':return document.body.classList.toggle('clean')
+ case 'Save checkpoint':save();return checkpoint(true).then(()=>notifyBoard('Checkpoint saved')).catch(err5)
+ case 'Select all':sel=new Set(items.map(o=>o.id));return draw()
+ case 'Undo':return undo.click()
+ case 'Redo':return redo.click()
+ case 'Fit board':return fit()
+ case 'Actual size':return zoom(1)
+ case 'Lasso':once=slot('Lasso');return indicate()
+ case 'Insert image':return $('#file4').click()
+ case 'Label':return editLabel(selected().find(o=>o.a))
+ case 'Reverse':return change(o=>{if(o.a)[o.a,o.b]=[o.b,o.a]})
+ case 'Straighten':return change(o=>{if(o.a)o.bx=o.by=0})
+ case 'Left':case 'Centre':case 'Right':case 'Top':case 'Middle':case 'Bottom':case 'Tidy':return layoutSelection(name)
+ default:return act(name)
+ }
+}
+function keys4(e){
+ if(e.key==='?'){e.preventDefault();$('dialog').showModal();return}
+ const directions={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0]}
+ if(directions[e.key]){
+ e.preventDefault();const [a,b]=directions[e.key],d=(e.shiftKey?10:1)/z;nudge(a*d,b*d);return
+ }
+ const key=combo(e)
+ const action=e.key==='Backspace'?'Delete':key==='Ctrl+Shift+Z'?'Redo':Object.keys(preferences.keys).find(n=>preferences.keys[n]===key)
+ if(action){e.preventDefault();run4(action)}
+}
+function boardReady(){return !finder.contains(document.activeElement)&&!edit&&!g&&!wheel&&!document.querySelector('dialog[open],:popover-open')}
+let copied=[]
+function copySelection(e){
+ if(!boardReady()||!sel.size)return
+ const ids=new Set(sel)
+ copied=structuredClone(items.filter(o=>ids.has(o.id)||(o.a&&ids.has(o.a.id)&&ids.has(o.b.id))))
+ for(const o of copied)if(o.a)for(const k of ['a','b'])if(o[k].id&&!ids.has(o[k].id)){
+ const p=center(o[k]);o[k]={x:p.x,y:p.y}
+ }
+ e.preventDefault()
+ e.clipboardData.setData('text/plain',copied.map(o=>o.text||o.label||o.kind||'Connection').join('\n'))
+ e.clipboardData.setData('application/x-quickboard','selection')
+ if(e.type==='cut')erase()
+}
+window.addEventListener('copy',copySelection);window.addEventListener('cut',copySelection)
+window.addEventListener('paste',e=>{
+ if(!boardReady())return
+ const data=e.clipboardData,p={x:(cx-x)/z,y:(cy-y)/z}
+ if(data.files.length){e.preventDefault();insertImages([...data.files],p);return}
+ const before=snap()
+ if(data.getData('application/x-quickboard')&&copied.length){
+ e.preventDefault()
+ const clones=structuredClone(copied),ids=new Map(clones.map(o=>[o.id,id()]))
+ remapGroups(clones)
+ const points=clones.flatMap(o=>o.a?[o.a,o.b]:[o]).filter(q=>q.x!=null)
+ const dx=p.x-Math.min(...points.map(q=>q.x)),dy=p.y-Math.min(...points.map(q=>q.y))
+ for(const o of clones){
+ o.id=ids.get(o.id);o.fixed=false
+ for(const q of o.a?[o.a,o.b]:[o])if(q.id&&q!==o)q.id=ids.get(q.id);else{q.x+=dx;q.y+=dy}
+ }
+ items.push(...clones);sel=new Set(ids.values());commit(before)
+ }else if(data.getData('text/plain')){
+ e.preventDefault();const n={id:id(),...p,text:data.getData('text/plain'),color:activeInk};items.push(n);sel=new Set([n.id]);commit(before)
+ }
+})
+function moreActions(){
+ const list=selected(),commands=[]
+ if(list.length>1)commands.push('Group')
+ if(list.some(o=>o.group))commands.push('Ungroup')
+ if(list.some(o=>o.a))commands.push('Label','Reverse','Straighten')
+ if(unitBoxes().length>1)commands.push('Tidy','Left','Centre','Right','Top','Middle','Bottom')
+ for(const name of commands){
+ const b=document.createElement('button')
+ b.textContent=['Left','Centre','Right','Top','Middle','Bottom'].includes(name)?'Align '+name.toLowerCase():name
+ b.onclick=()=>{panel.hidePopover();run4(name)};panel.append(b)
+ }
+}
+button('#dock','Insert image','M3 3h18v18H3zM3 17l6-6 4 4 3-3 5 5M15 8h.1',()=>run4('Insert image'))
+button('#dock','Keyboard shortcuts and snapping','M2 5h20v14H2zM6 9h.1M10 9h.1M14 9h.1M18 9h.1M6 12h.1M10 12h.1M14 12h.1M18 12h.1M8 15h8',editKeys)
+
+const hub=$('#hub'),page5=$('#page5'),finder=$('#search5'),query5=$('#search5 input')
+const libraryKey='qb.library.5',originalKey=key
+let catalog={active:'first',boards:[{id:'first',name:'Quickboard'}]},prefs5={grid:true,paper:false,speed:1,font:22,brush:5,quality:2}
+const currentBoard=()=>catalog.boards.find(b=>b.id===catalog.active)
+const boardKey=k=>k==='first'?originalKey:'qb.canvas.'+k
+function initBoards(){
+ try{
+ const data=JSON.parse(localStorage.getItem(libraryKey))
+ if(data?.boards?.some(b=>b.id===data.active))catalog=data
+ Object.assign(prefs5,JSON.parse(localStorage.getItem('qb.settings.5'))||{})
+ if(catalog.active!=='first')loadState(JSON.parse(localStorage.getItem(boardKey(catalog.active))))
+ }catch{failure()}
+ updateTitle();applyLook()
+}
+function applyLook(){
+ document.body.classList.toggle('noGrid',!prefs5.grid)
+ document.body.classList.toggle('paper',prefs5.paper)
+}
+function updateTitle(){
+ $('#boards5 span').textContent=currentBoard().name
+ document.title=currentBoard().name+' · Quickboard'
+}
+function persistCatalog(next){
+ localStorage.setItem(libraryKey,JSON.stringify(next));catalog=next;updateTitle()
+}
+function loadState(state){
+ clearTimeout(viewTimer);viewTimer=null
+ if(!state||!Array.isArray(state.items))throw Error('Board data unavailable.')
+ ;({items,x,y,z}=state)
+ lastAuto=0;past=[];future=[];sel.clear();g=start=null;once=locked='';copied=[];pictures.clear();indicate()
+}
+function storeBoard(){
+ try{
+ const saved=JSON.stringify({items,x,y,z})
+ localStorage.setItem(boardKey(catalog.active),saved)
+ $('#status span').textContent='Saved locally';$('#status').style.color=''
+ return true
+ }catch{failure();return false}
+}
+function mustSave(){
+ if(!storeBoard())throw Error('Browser storage is full. Export the current board before switching.')
+}
+function activateBoard(k){
+ if(k===catalog.active){hub.close();return}
+ mustSave()
+ const state=JSON.parse(localStorage.getItem(boardKey(k)))
+ if(!state?.items)throw Error('Could not load this board.')
+ persistCatalog({...catalog,active:k});loadState(state);hub.close();draw()
+}
+function createBoard(name,state={items:[],x:0,y:0,z:1}){
+ mustSave()
+ const k=id(),newName=name.trim()||'Board '+(catalog.boards.length+1)
+ localStorage.setItem(boardKey(k),JSON.stringify(state))
+ const next={active:k,boards:[{id:k,name:newName},...catalog.boards]}
+ try{persistCatalog(next)}catch(err){localStorage.removeItem(boardKey(k));throw err}
+ loadState(state);hub.close();dismissIntro();draw()
+}
+function el5(tag,parent,text='',cls=''){
+ const el=document.createElement(tag);el.textContent=text;el.className=cls;parent.append(el);return el
+}
+function row5(parent=page5){return el5('div',parent,'','row5')}
+function err5(err){const text=err.message||String(err);if(hub.open)$('#error5').textContent=text;else notifyBoard(text)}
+function btn5(parent,text,fn,cls=''){
+ const b=el5('button',parent,text,cls)
+ b.onclick=async()=>{b.disabled=true;try{await fn()}catch(err){err5(err)}finally{b.disabled=false}}
+ return b
+}
+function field5(parent,value,placeholder){
+ const f=el5('input',parent,'','wide');f.value=value;f.placeholder=placeholder;f.maxLength=90;f.setAttribute('aria-label',placeholder);return f
+}
+function boardPage(){
+ const cur=currentBoard()
+ const r=row5(),title=field5(r,cur.name,'Current board name')
+ btn5(r,'Rename',()=>{
+ if(!title.value.trim())throw Error('Enter a name.')
+ persistCatalog({...catalog,boards:catalog.boards.map(b=>b.id===catalog.active?{...b,name:title.value.trim()}:b)});openHub()
+ })
+ btn5(r,'Duplicate',()=>createBoard(cur.name+' copy',{items:structuredClone(items),x,y,z}))
+ const n=row5(),name=field5(n,'','New board name')
+ const add=btn5(n,'New board',()=>createBoard(name.value),'mint')
+ name.onkeydown=e=>{if(e.key==='Enter')add.click()}
+ const list=el5('div',page5,'','list5 panel5')
+ for(const b of catalog.boards){
+ const line=btn5(list,b.name,()=>activateBoard(b.id),b===cur?'chosen':'')
+ if(b===cur)el5('small',line,'Current')
+ }
+ el5('div',page5,'Boards and history stay in this browser. Export an editable copy to back up your work.','muted')
+ const actions=row5()
+ btn5(actions,'Find on board',()=>{hub.close();openFind()})
+ btn5(actions,'Fit board',()=>{hub.close();fit()})
+ btn5(actions,'Hide controls',()=>{hub.close();document.body.classList.add('clean');notifyBoard('Press H or Escape to show controls.')})
+}
+function filePage(){
+ el5('h3',page5,'Editable board')
+ el5('div',page5,'Includes images, connections, groups and the current view. Import opens a new board.','muted')
+ const row=row5()
+ btn5(row,'Export .quickboard',exportNative,'mint')
+ btn5(row,'Import board',()=>$('#open5').click())
+ el5('h3',page5,'Export artwork')
+ const r=row5(),scope=el5('select',r)
+ scope.setAttribute('aria-label','Export area')
+ scope.add(new Option('Entire board','all'));scope.add(new Option('Selection','selection'));scope.add(new Option('Visible area','view'))
+ for(const format of ['PNG','SVG','PDF'])btn5(r,format,()=>exportArt(format,scope.value))
+ el5('div',page5,'Artwork exports omit the grid, selection outlines and controls.','muted')
+}
+function configPage(){
+ for(const [name,label,values] of [['grid','Dot grid'],['paper','Warm canvas'],['font','New text size',[16,18,20,22,24,28,32,40]],['speed','Zoom sensitivity',[.5,1,1.5,2]],['brush','Snap distance in pixels',[2,5,8,12]],['quality','PNG and PDF scale',[1,2,3]]]){
+ const row=el5('label',page5,label),field=el5(values?'select':'input',row)
+ if(values){for(const v of values)field.add(new Option(v,v));field.value=prefs5[name]}
+ else{field.type='checkbox';field.checked=prefs5[name]}
+ field.onchange=()=>{prefs5[name]=values?+field.value:field.checked;applyLook();try{localStorage.setItem('qb.settings.5',JSON.stringify(prefs5))}catch(err){err5(err)}}
+ }
+ const row=row5()
+ for(const [name,fn] of [['Wheel settings',configure],['Shorthand',openShorthand],['Shortcuts & snapping',editKeys]])btn5(row,name,()=>{hub.close();fn()})
+}
+const historyKey=k=>'versions:'+k
+let versionQueue=Promise.resolve(),lastAuto=0
+function checkpoint(manual=false){
+ const board=catalog.active,body=snap(),stamp=Date.now(),view={x,y,z}
+ versionQueue=versionQueue.catch(()=>{}).then(async()=>{
+ const key=historyKey(board),versions=await imageRecord(key)||[]
+ if(body!==versions[0]?.body)versions.unshift({body,stamp,view,manual})
+ await imageRecord(key,versions.slice(0,20))
+ })
+ return versionQueue
+}
+function scheduleVersion(){
+ if(Date.now()-lastAuto<60000)return
+ lastAuto=Date.now()
+ checkpoint().catch(()=>notifyBoard('Could not save local history.'))
+}
+async function historyPage(){
+ const k=catalog.active
+ el5('div',page5,'Up to 20 local versions. Changes create a checkpoint at most once a minute. Restoring a version opens a separate copy.','muted')
+ btn5(row5(),'Save checkpoint',async()=>{await checkpoint(true);openHub('History')},'mint')
+ const list=el5('div',page5,'','list5')
+ await versionQueue.catch(()=>{})
+ const versions=await imageRecord(historyKey(k))||[]
+ if(!versions.length)el5('p',list,'No checkpoints yet.')
+ for(const v of versions){
+ const b=btn5(list,new Date(v.stamp).toLocaleString(),()=>createBoard(currentBoard().name+' restored',{items:JSON.parse(v.body),...v.view}))
+ el5('small',b,'Restore copy')
+ }
+}
+function openHub(tab='Boards'){
+ if(g)return
+ finish();closeWheel();closeFind();start=null;draw()
+ $('#error5').textContent='';page5.replaceChildren()
+ const tabs=$('.tabs5');tabs.replaceChildren()
+ const screens={Boards:boardPage,Files:filePage,Views:viewsPage,History:historyPage,Settings:configPage}
+ for(const name of Object.keys(screens))btn5(tabs,name,()=>openHub(name),tab===name?'chosen':'')
+ if(!hub.open)hub.showModal()
+ Promise.resolve(screens[tab]()).catch(err5)
+}
+$('#close5').onclick=()=>hub.close()
+$('#boards5').onclick=()=>openHub()
+let results=[],resultIndex=-1
+function closeFind(){finder.hidden=true;query5.blur()}
+function openFind(){
+ finish();closeWheel();finder.hidden=false;query5.focus();query5.select();findText()
+}
+function findText(){
+ const term=query5.value.trim().toLowerCase()
+ results=term?items.filter(o=>(o.text||o.label||'').toLowerCase().includes(term)).map(o=>o.id):[]
+ resultIndex=-1;jumpResult(1)
+}
+function jumpResult(step){
+ results=results.filter(k=>find(k))
+ const n=results.length
+ if(n){
+ resultIndex=(resultIndex+step+n)%n
+ const o=find(results[resultIndex]),p=o.a?midpoint(o):center({id:o.id})
+ z=Math.min(1.5,Math.max(.7,z));x=innerWidth/2-p.x*z;y=innerHeight/2-p.y*z
+ sel=grouped(o);save();draw()
+ }
+ $('#search5 span').textContent=n?(resultIndex+1)+' / '+n:'0 results'
+}
+query5.oninput=findText
+query5.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();jumpResult(e.shiftKey?-1:1)}}
+finder.querySelectorAll('button').forEach((b,i)=>b.onclick=()=>i===2?closeFind():jumpResult(i?1:-1))
+function focusSelection(){
+ const list=selected();if(!list.length)return fit()
+ const b=contentBounds(list)
+ z=Math.min(2,(innerWidth-80)/b.w,(innerHeight-160)/b.h);z=Math.max(.01,z)
+ x=innerWidth/2-(b.x+b.w/2)*z;y=innerHeight/2-(b.y+b.h/2)*z;save();draw()
+}
+const fixed=$('#fixedTools')
+button('#dock','Drawing tools','M4 20l5-1L21 7l-4-4L5 15zM14 6l4 4',()=>fixed.showPopover())
+for(const name of ['Default','Pen','Highlighter','Eraser','Rectangle','Ellipse','Lasso']){
+ btn5(fixed,name,()=>{once='';locked=name==='Default'?'':slot(name);indicate();fixed.hidePopover()})
+}
+function download5(blob,extension,name=currentBoard().name){
+ const a=document.createElement('a')
+ a.href=URL.createObjectURL(blob);a.download=name.replace(/[^\p{L}\p{N} ._-]/gu,'_')+'.'+extension
+ document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),30000)
+}
+async function embedded(list){
+ const assets=Object.create(null)
+ for(const o of list)if(isImage(o)&&!assets[o.asset]){
+ const blob=await imageRecord(o.asset)
+ if(!blob)throw Error('Missing image data. Export stopped.')
+ assets[o.asset]=await new Promise((resolve,reject)=>{
+ const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=()=>reject(reader.error);reader.readAsDataURL(blob)
+ })
+ }
+ return assets
+}
+async function exportNative(){
+ const board={format:'Quickboard',version:1,name:currentBoard().name,items:structuredClone(items),x,y,z}
+ board.assets=await embedded(board.items)
+ download5(new Blob([JSON.stringify(board)],{type:'application/json'}),'quickboard',board.name)
+}
+function validateNative(data){
+ const bad=()=>{throw Error('This file is not a valid Quickboard board.')}
+ const num=v=>Number.isFinite(v)&&Math.abs(v)<1e10
+ const point=p=>num(p?.x)&&num(p?.y)
+ if(data?.format!=='Quickboard'||data.version!==1||!Array.isArray(data.items)||!point(data)||!num(data.z)||data.z<=0||data.z>4||typeof data.name!=='string')bad()
+ const ids=new Map()
+ for(const o of data.items){
+ if(!o||typeof o.id!=='string'||!o.id||ids.has(o.id)||o.color!=null&&!/^#[0-9a-f]{6}$/i.test(o.color))bad()
+ ids.set(o.id,o)
+ for(const k of ['width','size','bx','by'])if(o[k]!=null&&!num(o[k]))bad()
+ if(o.a){if(o.kind||!o.b||o.label!=null&&typeof o.label!=='string')bad();continue}
+ if(!point(o))bad()
+ if(!o.kind){if(typeof o.text!=='string')bad();continue}
+ if(!['Image','Shapes','Highlighter','Pen'].includes(o.kind)||![o.w,o.h,o.l,o.t].every(num))bad()
+ if(isImage(o)){if(typeof o.asset!=='string'||!Object.hasOwn(data.assets||{},o.asset)||o.w<=0||o.h<=0)bad()}
+ else if(!Array.isArray(o.points)||!o.points.every(point))bad()
+ }
+ for(const o of ids.values())if(o.a)for(const p of [o.a,o.b]){
+ if(p.id?(!ids.has(p.id)||ids.get(p.id).a):!point(p))bad()
+ }
+}
+async function importBoard(data){
+ validateNative(data)
+ const remap=new Map()
+ for(const o of data.items)if(isImage(o)){
+ if(!remap.has(o.asset)){
+ const src=data.assets[o.asset]
+ if(typeof src!=='string'||!/^data:image\/[a-z0-9.+-]+;base64,/i.test(src))throw Error('Invalid embedded image.')
+ const raw=atob(src.slice(src.indexOf(',')+1)),bytes=Uint8Array.from(raw,c=>c.charCodeAt(0))
+ const blob=new Blob([bytes],{type:src.slice(5,src.indexOf(';'))})
+ const decoded=await createImageBitmap(blob);decoded.close()
+ const k=id();await imageRecord(k,blob);remap.set(o.asset,k)
+ }
+ o.asset=remap.get(o.asset)
+ }
+ createBoard(data.name+' imported',{items:data.items,x:data.x,y:data.y,z:data.z})
+}
+$('#open5').onchange=async e=>{
+ const file=e.target.files[0];e.target.value=''
+ if(file)try{await importBoard(JSON.parse(await file.text()))}catch(err){err5(err)}
+}
+function contentBounds(list){
+ let l=Infinity,t=Infinity,r=-Infinity,b=-Infinity
+ for(const o of list){
+ const points=o.a?route(o):[rect(o)]
+ if(o.a&&o.label)points.push(labelBox(o))
+ const pad=18+(o.width||0)
+ for(const p of points){
+ l=Math.min(l,p.x-pad);t=Math.min(t,p.y-pad);r=Math.max(r,p.x+(p.w||0)+pad);b=Math.max(b,p.y+(p.h||0)+pad)
+ }
+ }
+ return {x:l,y:t,w:r-l,h:b-t}
+}
+async function artwork(scope){
+ const list=scope==='selection'?selected():items
+ if(!list.length)throw Error(scope==='selection'?'Select objects before exporting.':'Add something to the board first.')
+ const b=scope==='view'?{x:-x/z,y:-y/z,w:innerWidth/z,h:innerHeight/z}:contentBounds(list)
+ const root=document.createElementNS('http://www.w3.org/2000/svg','svg')
+ function add(tag,attrs,text){
+ const n=document.createElementNS(root.namespaceURI,tag)
+ for(const [k,v] of Object.entries(attrs))n.setAttribute(k,v)
+ if(text!=null)n.textContent=text
+ root.append(n);return n
+ }
+ root.setAttribute('viewBox',[b.x,b.y,b.w,b.h].join(' '))
+ root.setAttribute('width',Math.ceil(b.w));root.setAttribute('height',Math.ceil(b.h))
+ root.setAttribute('stroke-linecap','round');root.setAttribute('stroke-linejoin','round')
+ const paper=prefs5.paper?'#fffdf5':'#ffffff'
+ add('rect',{x:b.x,y:b.y,width:b.w,height:b.h,fill:paper})
+ const images=[]
+ for(const o of list)if(o.kind){
+ const attrs={fill:'none',stroke:o.color||(o.kind==='Highlighter'?'#6af7aa':'#172d26'),'stroke-width':o.width||(o.kind==='Highlighter'?18:2.6)}
+ if(isImage(o))images.push([o.asset,add('image',{x:o.x,y:o.y,width:o.w,height:o.h})])
+ else if(o.kind==='Shapes'){
+ if(o.ellipse)add('ellipse',{...attrs,cx:o.x+o.w/2,cy:o.y+o.h/2,rx:o.w/2,ry:o.h/2})
+ else add('rect',{...attrs,x:o.x,y:o.y,width:o.w,height:o.h})
+ }else add('polyline',{...attrs,opacity:o.kind==='Highlighter'?.6:1,points:o.points.map(p=>[o.x+p.x,o.y+p.y]).join(' ')})
+ }
+ for(const o of list)if(o.a){
+ const pts=route(o),attrs={stroke:o.color||'#49536a','stroke-width':o.width||2,fill:'none'}
+ add('polyline',{...attrs,'stroke-dasharray':o.dash?'7 6':'none',points:pts.map(p=>[p.x,p.y]).join(' ')})
+ function arrow(p,q){
+ const angle=Math.atan2(p.y-q.y,p.x-q.x)
+ for(const d of [-.48,.48])add('line',{...attrs,x1:p.x,y1:p.y,x2:p.x-11*Math.cos(angle+d),y2:p.y-11*Math.sin(angle+d)})
+ }
+ if(!o.plain)arrow(pts.at(-1),pts.at(-2));if(o.both)arrow(pts[0],pts[1])
+ if(o.label){
+ const r=labelBox(o),m=midpoint(o)
+ add('rect',{x:r.x,y:r.y,width:r.w,height:r.h,fill:paper})
+ add('text',{x:m.x,y:m.y,'font-family':'Segoe UI,sans-serif','font-size':15,'text-anchor':'middle','dominant-baseline':'central',fill:o.color||'#293b36'},o.label)
+ }
+ }
+ for(const o of list)if(!o.kind&&!o.a)o.text.split('\n').forEach((text,i)=>add('text',{
+ x:o.x+8,y:o.y+4+(i+.5)*leading(o),'dominant-baseline':'central','font-family':'Segoe UI,sans-serif','font-size':o.size||22,'font-style':o.italic?'italic':'normal','font-weight':o.bold?700:400,'text-decoration':o.underline?'underline':'none',fill:o.color||'#202434',style:'white-space:pre'
+ },text))
+ const assets=await embedded(list)
+ for(const [asset,n] of images)n.setAttribute('href',assets[asset])
+ return {blob:new Blob([new XMLSerializer().serializeToString(root)],{type:'image/svg+xml'}),b}
+}
+function pdf5(jpeg,w,h){
+ const scale=1200/Math.max(w,h),pw=Math.round(w*scale)||1,ph=Math.round(h*scale)||1
+ const ops='q '+pw+' 0 0 '+ph+' 0 0 cm /Board Do Q'
+ const blocks=[],offset=[0];let size=0
+ function push(v){blocks.push(v);size+=typeof v==='string'?v.length:v.size}
+ function obj(i,s){offset.push(size);push(i+' 0 obj\n'+s+'\nendobj\n')}
+ push('%PDF-1.4\n')
+ obj(1,'<< /Type /Catalog /Pages 2 0 R >>')
+ obj(2,'<< /Type /Pages /Kids [3 0 R] /Count 1 >>')
+ obj(3,'<< /Type /Page /Parent 2 0 R /MediaBox [0 0 '+pw+' '+ph+'] /Resources << /XObject << /Board 5 0 R >> >> /Contents 4 0 R >>')
+ obj(4,'<< /Length '+ops.length+' >>\nstream\n'+ops+'\nendstream')
+ offset.push(size);push('5 0 obj\n<< /Type /XObject /Subtype /Image /Width '+w+' /Height '+h+' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length '+jpeg.size+' >>\nstream\n')
+ push(jpeg);push('\nendstream\nendobj\n')
+ const xref=size
+ push('xref\n0 6\n0000000000 65535 f \n')
+ for(const o of offset.slice(1))push(String(o).padStart(10,'0')+' 00000 n \n')
+ push('trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n'+xref+'\n%%EOF')
+ return new Blob(blocks,{type:'application/pdf'})
+}
+async function exportArt(format,scope){
+ const name=currentBoard().name,{blob,b}=await artwork(scope)
+ if(format==='SVG')return download5(blob,'svg',name)
+ const img=new Image(),url=URL.createObjectURL(blob)
+ try{
+ img.src=url;await img.decode()
+ const factor=Math.min(prefs5.quality,8192/Math.max(b.w,b.h),Math.sqrt(24000000/(b.w*b.h)))
+ const out=document.createElement('canvas');out.width=Math.ceil(b.w*factor);out.height=Math.ceil(b.h*factor)
+ const brush=out.getContext('2d');brush.fillStyle='#fff';brush.fillRect(0,0,out.width,out.height);brush.drawImage(img,0,0,out.width,out.height)
+ const result=await new Promise(resolve=>out.toBlob(resolve,format==='PDF'?'image/jpeg':'image/png',.96))
+ if(!result)throw Error('Export failed. Try a smaller area.')
+ download5(format==='PDF'?pdf5(result,out.width,out.height):result,format.toLowerCase(),name)
+ }finally{URL.revokeObjectURL(url)}
+}
+
+const mini=document.createElement('canvas')
+mini.id='mini5';mini.width=360;mini.height=224;mini.hidden=true
+mini.title='Click to navigate';mini.setAttribute('aria-label','Board overview')
+document.body.append(mini)
+let miniFrame,miniWorld
+function toggleMini(){
+ mini.hidden=!mini.hidden
+ if(!mini.hidden)paintMini()
+}
+function paintMini(){
+ const view={x:-x/z,y:-y/z,w:innerWidth/z,h:innerHeight/z}
+ const b=items.length?contentBounds(items):view
+ const l=Math.min(view.x,b.x),r=Math.max(view.x+view.w,b.x+b.w),t=Math.min(view.y,b.y),bottom=Math.max(view.y+view.h,b.y+b.h)
+ const scale=Math.min(332/(r-l),196/(bottom-t))
+ const dx=180-(l+r)*scale/2,dy=112-(t+bottom)*scale/2
+ miniWorld={scale,dx,dy}
+ const m=mini.getContext('2d')
+ m.resetTransform();m.clearRect(0,0,360,224);m.setTransform(scale,0,0,scale,dx,dy)
+ m.lineWidth=2/scale;m.strokeStyle='#688d81'
+ for(const o of items){
+ if(o.a){m.beginPath();for(const p of route(o))m.lineTo(p.x,p.y);m.stroke()}
+ else{const q=rect(o);m.fillStyle=o.color||'#233932';m.fillRect(q.x,q.y,Math.max(q.w,4/scale),Math.max(q.h,4/scale))}
+ }
+ m.fillStyle='#6af7aa33';m.strokeStyle='#087649';m.fillRect(view.x,view.y,view.w,view.h);m.strokeRect(view.x,view.y,view.w,view.h)
+}
+mini.onclick=e=>{
+ const b=mini.getBoundingClientRect(),{scale,dx,dy}=miniWorld
+ x=innerWidth/2-((e.clientX-b.left)*360/b.width-dx)*z
+ y=innerHeight/2-((e.clientY-b.top)*224/b.height-dy)*z
+ save();draw()
+}
+function viewsPage(){
+ const board=currentBoard()
+ const views=board.views||[]
+ function setViews(next){
+ persistCatalog({...catalog,boards:catalog.boards.map(b=>b===board?{...b,views:next}:b)})
+ openHub('Views')
+ }
+ const row=row5()
+ btn5(row,'Find text',()=>{hub.close();openFind()})
+ btn5(row,mini.hidden?'Show minimap':'Hide minimap',()=>{hub.close();toggleMini()})
+ btn5(row,'Return to origin',()=>{hub.close();x=y=0;z=1;save();draw()})
+ el5('h3',page5,'Saved views')
+ const add=row5(),input=field5(add,'','Name this view')
+ btn5(add,'Save view',()=>setViews([...views,{name:input.value.trim()||'View '+(views.length+1),x,y,z}]),'mint')
+ const list=el5('div',page5,'','list5')
+ views.forEach((v,i)=>{
+ const r=row5(list)
+ btn5(r,v.name,()=>{hub.close();x=v.x;y=v.y;z=v.z;save();draw()},'wide')
+ const remove=btn5(r,'Remove',()=>setViews(views.filter((_,j)=>i!==j)))
+ remove.style.width='auto'
+ })
+}
+
+initBoards();syncWheel();window.onresize=resize;resize()
+</script></html>
+
