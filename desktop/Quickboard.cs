@@ -6,8 +6,8 @@ using System.Windows.Forms;
 using System.Threading;
 using Microsoft.Web.WebView2.Core;
 using Microsoft.Web.WebView2.WinForms;
-[assembly: AssemblyTitle("Quickboard")]
-[assembly: AssemblyProduct("Quickboard")]
+[assembly: AssemblyTitle("IdeaThread")]
+[assembly: AssemblyProduct("IdeaThread")]
 [assembly: AssemblyVersion("1.0.0.0")]
 
 static class Program {
@@ -29,7 +29,7 @@ static class Program {
         bool test = args.Length==1 && args[0]=="--self-test";
         bool created;
         using (var guard = new Mutex(true, test ? "Local\\QuickboardSelfTest" : "Local\\QuickboardDesktop.v1",out created)) {
-            if (!created) { if(!test)MessageBox.Show("Quickboard is already open.", "Quickboard"); return; }
+            if (!created) { if(!test)MessageBox.Show("IdeaThread is already open.", "IdeaThread"); return; }
             Application.EnableVisualStyles();
             Application.SetCompatibleTextRenderingDefault(false);
             try { Run(test); }
@@ -50,7 +50,7 @@ static class Program {
     internal static void Fail(bool test,Exception ex) {
         Environment.ExitCode=1;
         if(test)File.WriteAllText("quickboard-test.log",ex.ToString());
-        else MessageBox.Show("Quickboard could not start. Check that Microsoft Edge WebView2 Runtime is installed.\n\n"+ex.Message,"Quickboard",MessageBoxButtons.OK,MessageBoxIcon.Error);
+        else MessageBox.Show("IdeaThread could not start. Check that Microsoft Edge WebView2 Runtime is installed.\n\n"+ex.Message,"IdeaThread",MessageBoxButtons.OK,MessageBoxIcon.Error);
     }
 }
 sealed class Board : Form {
@@ -62,7 +62,7 @@ sealed class Board : Form {
     const string url="https://quickboard.local/index.html";
     public Board(string folder,bool selfTest) {
         root=folder;test=selfTest;
-        Text="Quickboard";
+        Text="IdeaThread";
         Icon=Icon.ExtractAssociatedIcon(Application.ExecutablePath);
         StartPosition=FormStartPosition.CenterScreen;
         Size=new Size(1200,800);
@@ -94,6 +94,7 @@ sealed class Board : Form {
             };
             core.DocumentTitleChanged+=(s,e)=>Text=core.DocumentTitle;
             core.NavigationCompleted+=Loaded;
+            if(test)await core.AddScriptToExecuteOnDocumentCreatedAsync("window.quickboardSelfTest=true");
             core.Navigate(url);
         } catch(Exception e){Program.Fail(test,e);Close();}
     }
@@ -125,8 +126,11 @@ sealed class Board : Form {
             if(await view.CoreWebView2.ExecuteScriptAsync("(()=>{finish();return storeBoard()})()")!="true")
                 throw new Exception("Save failed.");
         }catch{
-            if(MessageBox.Show("The board could not be saved. Close anyway?","Quickboard",MessageBoxButtons.YesNo,MessageBoxIcon.Warning,MessageBoxDefaultButton.Button2)!=DialogResult.Yes){closing=false;return;}
+            if(MessageBox.Show("The board could not be saved. Close anyway?","IdeaThread",MessageBoxButtons.YesNo,MessageBoxIcon.Warning,MessageBoxDefaultButton.Button2)!=DialogResult.Yes){closing=false;return;}
         }
         ready=false;Close();
     }
 }
+
+
+
