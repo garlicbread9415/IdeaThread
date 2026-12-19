@@ -1,11 +1,17 @@
-name: Release IdeaWeave
+name: Release Quickboard
 on:
   push:
     branches: [main]
-    paths: [index.html, 'desktop/**', '.github/workflows/release.yml']
+    paths:
+      - index.html
+      - 'desktop/**'
+      - '!desktop/**/*.md'
+      - .github/workflows/release.yml
   workflow_dispatch:
+
 permissions:
   contents: read
+
 jobs:
   build:
     runs-on: windows-latest
@@ -14,21 +20,29 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - name: Build executable
+      - name: Validate whiteboard script
+        run: node -e "const html=require('fs').readFileSync('index.html','utf8'); const scripts=html.match(/<script>([\s\S]+?)<\/script>/); if(!scripts)process.exit(1);new Function(scripts[1])"
+      - name: Build Windows x64 executable
         shell: powershell
         run: |
           $PSDefaultParameterValues['Invoke-WebRequest:UseBasicParsing'] = $true
+          $root = $PWD.Path
           & .\desktop\build.ps1
+          Set-Location $root
           $file = Get-Item .\Quickboard.exe
-          $hash = (Get-FileHash $file.FullName).Hash.ToLowerInvariant()
+          if ($file.Length -lt 100000) { throw 'Incomplete executable' }
+          $asm = [Reflection.Assembly]::ReflectionOnlyLoadFrom($file.FullName)
+          if ($asm.GetManifestResourceNames() -notcontains 'index.html') { throw 'Missing whiteboard' }
+          $hash = (Get-FileHash $file.FullName -Algorithm SHA256).Hash.ToLowerInvariant()
           "$hash  Quickboard.exe" | Set-Content SHA256SUMS.txt -Encoding ascii
       - uses: actions/upload-artifact@v4
         with:
-          name: Windows
+          name: Quickboard-Windows
           path: |
             Quickboard.exe
             SHA256SUMS.txt
           if-no-files-found: error
+          retention-days: 5
   publish:
     needs: build
     if: github.ref == 'refs/heads/main'
@@ -38,8 +52,8 @@ jobs:
     steps:
       - uses: actions/download-artifact@v4
         with:
-          name: Windows
-      - name: Publish signed-in Windows download
+          name: Quickboard-Windows
+      - name: Publish private Windows release
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
@@ -47,5 +61,9 @@ jobs:
           set -eu
           sha256sum -c SHA256SUMS.txt
           tag="v1.1.$((GITHUB_RUN_NUMBER - 1))"
-          if gh release view "$tag" >/dev/null 2>&1; then exit 0; fi
-          gh release create "$tag" Quickboard.exe SHA256SUMS.txt --target "$GITHUB_SHA" --title "IdeaWeave $tag for Windows" --generate-notes
+          if gh release view "$tag" >/dev/null 2>&1; then
+            echo "Release $tag already exists"
+            exit 0
+          fi
+          gh release create "$tag" Quickboard.exe SHA256SUMS.txt --target "$GITHUB_SHA" --title "Quickboard $tag for Windows" --generate-notes --notes "Download Quickboard.exe for Windows x64. Requires Microsoft Edge WebView2 Runtime. The executable is unsigned. Back up your library from the Files menu before upgrading."
+
