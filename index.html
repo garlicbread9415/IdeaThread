@@ -1,6 +1,6 @@
 <!doctype html><html lang="en"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Quickboard</title>
+<title>IdeaWeave</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;overflow:hidden;font:16px "Segoe UI",sans-serif;color:#202434;background:#fafbfd;user-select:none}
@@ -19,7 +19,7 @@ h1{font-size:clamp(29px,4vw,40px);letter-spacing:-1.6px;font-weight:600;margin:8
 #intro svg{color:#087649;height:25px}#intro .sketch{width:150px;height:70px}
 #status{position:fixed;bottom:30px;left:22px;display:flex;align-items:center;gap:7px;font-size:14px;color:#566279;pointer-events:none}
 #hint{position:fixed;top:84px;left:50%;transform:translateX(-50%);padding:9px 16px;border-radius:18px;background:#25283a;color:white;font-size:14px;white-space:nowrap;pointer-events:none}
-textarea{position:fixed;transform-origin:top left;padding:4px 8px;resize:none;border:none;border-radius:5px;outline:2px solid #10955d;font:22px/30px "Segoe UI",sans-serif;background:#fff;color:inherit;overflow:hidden;white-space:pre}
+textarea{position:fixed;transform-origin:top left;padding:4px 8px;resize:none;border:none;border-radius:5px;outline:2px solid #10955d;font:22px/30px "Segoe UI",sans-serif;background:#fff;color:inherit;overflow:hidden;white-space:pre-wrap;overflow-wrap:anywhere}
 dialog{border:1px solid #ddd;border-radius:20px;padding:24px;color:inherit;width:min(450px,96vw)}
 dialog::backdrop{background:#23223025}dialog button{float:right}h2{margin:4px 0 22px}
 p{display:flex;justify-content:space-between;gap:12px;font-size:15px}b{font-weight:600}
@@ -94,8 +94,8 @@ p{display:flex;justify-content:space-between;gap:12px;font-size:15px}b{font-weig
 <canvas aria-label="Brainstorming canvas"></canvas>
 <section id="intro"><svg class="sketch" viewBox="0 0 150 70"><g stroke-width="2.6"><path fill="#6af7aa" d="M10 40Q4 19 27 17C51 13 54 49 29 51Q14 53 10 40Z"/><path d="M48 34C71 -7 78 74 106 32m-15 3 16-5-2 16"/><rect x="115" y="14" width="29" height="29" rx="6" transform="rotate(10 130 28)" fill="#6af7aa"/></g></svg>
 <h1>Start with an idea</h1><div><svg viewBox="0 0 20 26"><defs><g id="mouse"><rect x="2" y="1" width="16" height="24" rx="8" fill="white"/><path d="M10 1A8 8 0 0 0 2 9V11H10Z" fill="currentColor"/></g></defs><use href="#mouse"/></svg>Click to type<i></i><svg viewBox="0 0 20 26"><use href="#mouse" transform="translate(20) scale(-1 1)"/></svg>Right-drag to connect</div></section>
-<textarea hidden wrap="off" aria-label="Edit idea"></textarea>
-<header class="panel"><svg class="logo" viewBox="0 0 24 24"><path stroke-width="2.6" d="M2 16Q12 -3 10 8L7 18Q20 -2 17 10T22 14"/></svg><button id="boards5" title="Boards, files and settings" aria-label="Boards, files and settings"><span>Quickboard</span><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button></header>
+<textarea hidden wrap="soft" aria-label="Edit idea"></textarea>
+<header class="panel"><svg class="logo" viewBox="0 0 24 24"><path stroke-width="2.6" d="M2 16Q12 -3 10 8L7 18Q20 -2 17 10T22 14"/></svg><button id="boards5" title="Boards, files and settings" aria-label="Boards, files and settings"><span>IdeaWeave</span><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button></header>
 <nav class="panel"></nav><footer class="panel"></footer>
 <div id="status"><svg viewBox="0 0 24 24"><path d="M4 6l2-3h11l4 4v13H4Zm4-3v6h8V3m-7 12 2 2 5-5"/></svg><span>Saved locally</span></div>
 <div id="hint" hidden></div><dialog><button aria-label="Close" onclick="this.parentNode.close()"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M6 18 18 6"/></svg></button><h2>Board controls</h2></dialog>
@@ -198,11 +198,57 @@ body.clean .panel:not(#search5),body.clean #status{display:none}
 @media(max-width:580px){#boards5 span,header .logo{display:none}#boards5{max-width:none}#fixedTools{bottom:124px}}
 @media(max-width:395px){#dock{bottom:76px}#fixedTools{bottom:132px}}
 </style>
-<dialog id="hub" aria-label="Board menu"><div class="row5"><h2 class="wide">Quickboard</h2><button id="close5" aria-label="Close">×</button></div>
+<dialog id="hub" aria-label="Board menu"><div class="row5"><h2 class="wide">IdeaWeave</h2><button id="close5" aria-label="Close">×</button></div>
 <div class="tabs5"></div><div id="page5" class="panel5"></div><div id="error5" role="alert"></div></dialog>
 <div id="search5" class="panel" hidden><input type="search" placeholder="Find text or labels" aria-label="Search board"><span></span><button aria-label="Previous result">‹</button><button aria-label="Next result">›</button><button aria-label="Close search">×</button></div>
 <div popover id="fixedTools"></div>
 <input type="file" id="open5" accept=".quickboard,.json,application/json" hidden>
+<style>
+#tutorial{width:min(470px,95vw);padding:26px}
+#tutorial h2{margin:16px 0 8px;letter-spacing:-.7px}
+#tutorial p{line-height:1.5;min-height:66px;color:#43544e}
+#tutorial .sample{background:#edfaf3;padding:23px 12px;border-radius:14px;display:flex;align-items:center;justify-content:center;gap:9px;min-height:105px;flex-wrap:wrap}
+#tutorial kbd{border:1px solid #bfdbce;background:white;color:#17392a;box-shadow:0 2px #bfdbce;padding:8px 10px;border-radius:9px;font:600 14px "Segoe UI",sans-serif}
+#tutorial button{float:none;padding:8px 12px}
+#tutorial .mint{background:#6af7aa}
+#tutorial .row5{display:flex;align-items:center;justify-content:space-between;gap:5px}
+#tutorial small{color:#496256}
+#tutorial button[hidden]{display:none}
+#hub .boardTile{display:flex;align-items:center;gap:4px;padding:5px;border:1px solid #dae6e0;border-radius:11px;margin:6px 0}
+#hub .boardTile.current{border-color:#209264;background:#f0fff7}
+#hub .boardTile button{width:auto;margin:0;min-width:0}
+#hub .boardTile button.wide{display:grid;text-align:left;justify-items:start;gap:3px;overflow-wrap:anywhere}
+#hub .boardTile small{color:#43635a;white-space:normal}
+#hub .boardTile select,#hub .row5 select{max-width:42%}
+#hub .boardTile.drop{border-color:#087649}
+#hub .manage{border-radius:10px;background:#f1f6f4;padding:10px}
+#hub .library5{max-height:36vh;overflow:auto}
+#hub .row5 .folder5{max-width:48%;min-width:92px}
+#hub .muted{overflow-wrap:anywhere}
+</style>
+<dialog id="tutorial" aria-labelledby="tTitle">
+<div class="row5"><small id="step6"></small><button id="skip6">Skip</button></div>
+<div class="sample"></div><h2 id="tTitle"></h2><p id="tBody"></p>
+<div class="row5"><button id="back6">Back</button><button id="next6" class="mint"></button></div>
+</dialog>
+<input type="file" id="libraryImport" accept=".qblibrary,.json" hidden>
+<aside id="writing" hidden>
+<header><strong>Writing desk</strong><button id="hideWriting" aria-label="Close writing desk">×</button></header>
+<div class="writingTabs"><button id="outlineTab">Outline</button><button id="documentTab">Document</button></div>
+<section id="outlineDesk"><button id="captureIdeas">Add selected ideas</button><ol id="outlineList"></ol><button id="copyOutline">Append outline to document</button></section>
+<textarea id="draftDesk" aria-label="Board document" placeholder="Write from your brainstorm…" hidden></textarea>
+</aside>
+<style>
+#writing{position:fixed;inset:75px 14px 72px auto;width:min(365px,90vw);background:white;border:1px solid #c9d7cf;border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:9px;box-shadow:0 4px 24px #173b301f}
+#writing[hidden],#writing [hidden]{display:none}
+#writing header{position:static;display:flex;align-items:center;justify-content:space-between}
+#writing button{display:inline-grid;padding:4px 8px}
+#writing button.active{background:#6af7aa}
+#outlineDesk{overflow:auto}
+#outlineList{padding-left:24px}
+#outlineList li{padding:7px 2px;border-bottom:1px solid #e4ede8;overflow-wrap:anywhere;white-space:pre-wrap;cursor:grab}
+#draftDesk{position:static;flex:1;min-height:0;width:100%;background:#f5faf7;font:16px/1.5 "Segoe UI",sans-serif;white-space:pre-wrap;outline:none;overflow:auto;padding:12px}
+</style>
 <div id="radial" hidden></div><div id="tool" hidden></div><script>
 const $=s=>document.querySelector(s),c=$('canvas'),ctx=c.getContext('2d'),input=$('textarea'),key='quickboard.phase1'
 let items=[],sel=new Set(),past=[],future=[],x=0,y=0,z=1,g=null,edit=null,start=null,mouse={x:0,y:0},lastMiddle=0
@@ -259,10 +305,30 @@ divide('footer')
 button('footer','Fit board','M3 9V4h5m8 0h5v5m0 6v5h-5m-8 0H3v-5M8 9h8v6H8Z',fit)
 for(const [a,b] of Object.entries({'Colour / black':'Hold C / Tap C','Change shade':'Scroll while holding C','Object actions':'Hold Q','Tool wheel':'Hold Space','Use once':'Flick and release Space','Keep tool':'Flick and drag while holding Space','Rectangle / ellipse':'Drag / Alt + drag','Default tool':'Tap Space','Create or edit text':'Left-click','Finish / new line':'Enter / Shift + Enter','Reverse expansion':'Tab after shorthand','Connect right / left':'Tab / Shift + Tab','New idea below':'Ctrl + Enter','Bold / italic / underline':'Ctrl + B / I / U','Text size':'Ctrl + Shift + > or <','Connect':'Right-drag or right-click twice','Plain / two-way / dashed':'Shift / Ctrl / Alt while connecting','Add text to an arrow':'Click its free end','Reattach an end':'Drag endpoint','Board menu':'Alt + B','Find text':'Ctrl + F','Focus selection':'F','Hide controls':'H','Checkpoint':'Ctrl + S','Export':'Ctrl + E','Select an area':'Drag empty space','Edit connection label':'Double-click a line','Bend a line':'Drag its centre handle','Resize image':'Drag lower right handle','Board shortcuts':'Keyboard icon at bottom left','Toggle selection':'Shift + click','Move selection':'Drag selected idea','Pan':'Middle-drag','Zoom':'Scroll','Fit board':'0 or double middle-click','Undo / redo':'Ctrl + Z / Y','Delete selection':'Delete','Cancel':'Esc'}))$('dialog').insertAdjacentHTML('beforeend','<p>'+a+'<b>'+b+'</b></p>')
 const point=e=>({x:(e.clientX-x)/z,y:(e.clientY-y)/z}),dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y)
+function textRows(n){
+ ctx.font=font(n)
+ const limit=360
+ let offset=0
+ const rows=[]
+ for(const paragraph of n.text.split('\n')){
+ let line='',start=offset
+ for(const token of paragraph.match(/\s+|\S+/gu)||[]){
+ if(line&&ctx.measureText(line+token).width>limit&&token.trim()){
+ rows.push({text:line,start});start+=line.length;line=''
+ }
+ for(const ch of token){
+ if(line&&ctx.measureText(line+ch).width>limit){rows.push({text:line,start});start+=line.length;line=''}
+ line+=ch
+ }
+ }
+ rows.push({text:line,start});offset+=paragraph.length+1
+ }
+ return rows
+}
 function rect(n){
  if(n.kind)return {x:n.x+n.l,y:n.y+n.t,w:n.w-n.l,h:n.h-n.t}
  ctx.font=font(n)
- const lines=n.text.split('\n')
+ const lines=textRows(n).map(row=>row.text)
  return {x:n.x,y:n.y,w:16+Math.max(8,...lines.map(t=>ctx.measureText(t).width)),h:8+leading(n)*lines.length}
 }
 function center(p){
@@ -386,7 +452,7 @@ function draw(){
  const r=rect(n)
  if(sel.has(n.id))highlight(r)
  ctx.fillStyle=n.color||'#202434';ctx.textBaseline='middle'
- n.text.split('\n').forEach((t,i)=>{
+ textRows(n).forEach(({text:t},i)=>{
  const mid=n.y+4+(i+.5)*leading(n)
  ctx.fillText(t,n.x+8,mid)
  if(n.underline)ctx.fillRect(n.x+8,mid+(n.size||22)*.48,ctx.measureText(t).width,Math.max(1,(n.size||22)/16))
@@ -396,7 +462,7 @@ function draw(){
  if(g?.mode==='area'&&g.moved)highlight(box(g.p,mouse))
  if(edit){
  const r=rect(edit.n)
- Object.assign(input.style,{left:x+r.x*z+'px',top:y+r.y*z+'px',width:Math.max(90,r.w+6)+'px',height:r.h+'px',transform:'scale('+z+')'})
+ Object.assign(input.style,{left:x+r.x*z+'px',top:y+r.y*z+'px',width:Math.min(376,Math.max(90,r.w+6))+'px',height:r.h+'px',transform:'scale('+z+')'})
  }
  $('#intro').hidden=!!(greeted||items.length||start||g?.moved)
  $('#hint').hidden=!start;$('#hint').textContent='Right-click the second point · Esc cancels'
@@ -426,10 +492,10 @@ function type(n,p,edge,end){
  }
  sel=new Set([n.id]);edit={n,before};input.style.font=font(n);input.style.lineHeight=leading(n)+'px';input.style.color=n.color||'#202434';input.style.textDecoration=n.underline?'underline':'none';input.value=n.text;input.hidden=false
  draw();input.focus({preventScroll:true})
- const lines=n.text.split('\n'),row=Math.max(0,Math.min(lines.length-1,Math.floor((p.y-n.y-4)/leading(n))))
+ const rows=textRows(n),lines=rows.map(r=>r.text),row=Math.max(0,Math.min(lines.length-1,Math.floor((p.y-n.y-4)/leading(n))))
  ctx.font=font(n)
  let i=0;while(i<lines[row].length&&ctx.measureText(lines[row].slice(0,i+1)).width<p.x-n.x-3)i++
- const pos=i+lines.slice(0,row).reduce((s,t)=>s+t.length+1,0)
+ const pos=i+rows[row].start
  input.setSelectionRange(pos,pos)
 }
 function finish(cancel=false){
@@ -545,6 +611,7 @@ c.onpointercancel=cancel
 window.onkeydown=e=>{
  if(document.querySelector('dialog[open]')||shDialog.open||$('[popover]:popover-open')||$('#settings').open||$('dialog').open||e.isComposing)return
  const k=e.key.toLowerCase()
+ if(writing.contains(document.activeElement))return
  if(finder.contains(document.activeElement)){
  if(k==='escape'){e.preventDefault();closeFind()}
  return
@@ -1411,7 +1478,7 @@ function keys4(e){
  const action=e.key==='Backspace'?'Delete':key==='Ctrl+Shift+Z'?'Redo':Object.keys(preferences.keys).find(n=>preferences.keys[n]===key)
  if(action){e.preventDefault();run4(action)}
 }
-function boardReady(){return !finder.contains(document.activeElement)&&!edit&&!g&&!wheel&&!document.querySelector('dialog[open],:popover-open')}
+function boardReady(){return !writing.contains(document.activeElement)&&!finder.contains(document.activeElement)&&!edit&&!g&&!wheel&&!document.querySelector('dialog[open],:popover-open')}
 let copied=[]
 function copySelection(e){
  if(!boardReady()||!sel.size)return
@@ -1463,13 +1530,13 @@ button('#dock','Keyboard shortcuts and snapping','M2 5h20v14H2zM6 9h.1M10 9h.1M1
 
 const hub=$('#hub'),page5=$('#page5'),finder=$('#search5'),query5=$('#search5 input')
 const libraryKey='qb.library.5',originalKey=key
-let catalog={active:'first',boards:[{id:'first',name:'Quickboard'}]},prefs5={grid:true,paper:false,speed:1,font:22,brush:5,quality:2}
+let catalog={active:'first',folders:[],boards:[{id:'first',name:'IdeaWeave'}]},prefs5={grid:true,paper:false,speed:1,font:22,brush:5,quality:2}
 const currentBoard=()=>catalog.boards.find(b=>b.id===catalog.active)
 const boardKey=k=>k==='first'?originalKey:'qb.canvas.'+k
 function initBoards(){
  try{
  const data=JSON.parse(localStorage.getItem(libraryKey))
- if(data?.boards?.some(b=>b.id===data.active))catalog=data
+ if(data?.boards?.some(b=>b.id===data.active))catalog={...data,folders:data.folders||[]}
  Object.assign(prefs5,JSON.parse(localStorage.getItem('qb.settings.5'))||{})
  if(catalog.active!=='first')loadState(JSON.parse(localStorage.getItem(boardKey(catalog.active))))
  }catch{failure()}
@@ -1481,7 +1548,7 @@ function applyLook(){
 }
 function updateTitle(){
  $('#boards5 span').textContent=currentBoard().name
- document.title=currentBoard().name+' · Quickboard'
+ document.title=currentBoard().name+' · IdeaWeave'
 }
 function persistCatalog(next){
  localStorage.setItem(libraryKey,JSON.stringify(next));catalog=next;updateTitle()
@@ -1490,7 +1557,7 @@ function loadState(state){
  clearTimeout(viewTimer);viewTimer=null
  if(!state||!Array.isArray(state.items))throw Error('Board data unavailable.')
  ;({items,x,y,z}=state)
- lastAuto=0;past=[];future=[];sel.clear();g=start=null;once=locked='';copied=[];pictures.clear();indicate()
+ lastAuto=0;past=[];future=[];sel.clear();writing.hidden=true;g=start=null;once=locked='';copied=[];pictures.clear();indicate()
 }
 function storeBoard(){
  try{
@@ -1510,11 +1577,11 @@ function activateBoard(k){
  if(!state?.items)throw Error('Could not load this board.')
  persistCatalog({...catalog,active:k});loadState(state);hub.close();draw()
 }
-function createBoard(name,state={items:[],x:0,y:0,z:1}){
+function createBoard(name,state={items:[],x:0,y:0,z:1},folder=destination6()){
  mustSave()
  const k=id(),newName=name.trim()||'Board '+(catalog.boards.length+1)
  localStorage.setItem(boardKey(k),JSON.stringify(state))
- const next={active:k,boards:[{id:k,name:newName},...catalog.boards]}
+ const next={...catalog,active:k,boards:[{id:k,name:newName,folder,document:state.document,outline:state.outline},...catalog.boards]}
  try{persistCatalog(next)}catch(err){localStorage.removeItem(boardKey(k));throw err}
  loadState(state);hub.close();dismissIntro();draw()
 }
@@ -1531,29 +1598,8 @@ function btn5(parent,text,fn,cls=''){
 function field5(parent,value,placeholder){
  const f=el5('input',parent,'','wide');f.value=value;f.placeholder=placeholder;f.maxLength=90;f.setAttribute('aria-label',placeholder);return f
 }
-function boardPage(){
- const cur=currentBoard()
- const r=row5(),title=field5(r,cur.name,'Current board name')
- btn5(r,'Rename',()=>{
- if(!title.value.trim())throw Error('Enter a name.')
- persistCatalog({...catalog,boards:catalog.boards.map(b=>b.id===catalog.active?{...b,name:title.value.trim()}:b)});openHub()
- })
- btn5(r,'Duplicate',()=>createBoard(cur.name+' copy',{items:structuredClone(items),x,y,z}))
- const n=row5(),name=field5(n,'','New board name')
- const add=btn5(n,'New board',()=>createBoard(name.value),'mint')
- name.onkeydown=e=>{if(e.key==='Enter')add.click()}
- const list=el5('div',page5,'','list5 panel5')
- for(const b of catalog.boards){
- const line=btn5(list,b.name,()=>activateBoard(b.id),b===cur?'chosen':'')
- if(b===cur)el5('small',line,'Current')
- }
- el5('div',page5,'Boards and history stay in this browser. Export an editable copy to back up your work.','muted')
- const actions=row5()
- btn5(actions,'Find on board',()=>{hub.close();openFind()})
- btn5(actions,'Fit board',()=>{hub.close();fit()})
- btn5(actions,'Hide controls',()=>{hub.close();document.body.classList.add('clean');notifyBoard('Press H or Escape to show controls.')})
-}
 function filePage(){
+ const library=row5();btn5(library,'Back up library',backupLibrary);btn5(library,'Restore library',()=>$('#libraryImport').click())
  el5('h3',page5,'Editable board')
  el5('div',page5,'Includes images, connections, groups and the current view. Import opens a new board.','muted')
  const row=row5()
@@ -1567,6 +1613,7 @@ function filePage(){
  el5('div',page5,'Artwork exports omit the grid, selection outlines and controls.','muted')
 }
 function configPage(){
+ btn5(row5(),'Replay startup tutorial',showTutorial)
  for(const [name,label,values] of [['grid','Dot grid'],['paper','Warm canvas'],['font','New text size',[16,18,20,22,24,28,32,40]],['speed','Zoom sensitivity',[.5,1,1.5,2]],['brush','Snap distance in pixels',[2,5,8,12]],['quality','PNG and PDF scale',[1,2,3]]]){
  const row=el5('label',page5,label),field=el5(values?'select':'input',row)
  if(values){for(const v of values)field.add(new Option(v,v));field.value=prefs5[name]}
@@ -1669,7 +1716,7 @@ async function embedded(list){
  return assets
 }
 async function exportNative(){
- const board={format:'Quickboard',version:1,name:currentBoard().name,items:structuredClone(items),x,y,z}
+ const board={format:'Quickboard',version:1,name:currentBoard().name,document:currentBoard().document,outline:currentBoard().outline,items:structuredClone(items),x,y,z}
  board.assets=await embedded(board.items)
  download5(new Blob([JSON.stringify(board)],{type:'application/json'}),'quickboard',board.name)
 }
@@ -1696,7 +1743,10 @@ function validateNative(data){
 }
 async function importBoard(data){
  validateNative(data)
- const remap=new Map()
+ await unpackImages(data,new Map())
+ createBoard(data.name+' imported',{items:data.items,x:data.x,y:data.y,z:data.z,document:typeof data.document==='string'?data.document:'',outline:cleanOutline(data.outline)})
+}
+async function unpackImages(data,remap){
  for(const o of data.items)if(isImage(o)){
  if(!remap.has(o.asset)){
  const src=data.assets[o.asset]
@@ -1708,7 +1758,7 @@ async function importBoard(data){
  }
  o.asset=remap.get(o.asset)
  }
- createBoard(data.name+' imported',{items:data.items,x:data.x,y:data.y,z:data.z})
+
 }
 $('#open5').onchange=async e=>{
  const file=e.target.files[0];e.target.value=''
@@ -1765,7 +1815,7 @@ async function artwork(scope){
  add('text',{x:m.x,y:m.y,'font-family':'Segoe UI,sans-serif','font-size':15,'text-anchor':'middle','dominant-baseline':'central',fill:o.color||'#293b36'},o.label)
  }
  }
- for(const o of list)if(!o.kind&&!o.a)o.text.split('\n').forEach((text,i)=>add('text',{
+ for(const o of list)if(!o.kind&&!o.a)textRows(o).forEach(({text},i)=>add('text',{
  x:o.x+8,y:o.y+4+(i+.5)*leading(o),'dominant-baseline':'central','font-family':'Segoe UI,sans-serif','font-size':o.size||22,'font-style':o.italic?'italic':'normal','font-weight':o.bold?700:400,'text-decoration':o.underline?'underline':'none',fill:o.color||'#202434',style:'white-space:pre'
  },text))
  const assets=await embedded(list)
@@ -1860,6 +1910,213 @@ function viewsPage(){
  })
 }
 
+const tour=$('#tutorial'),tourKey='quickboard.tour.1'
+let tourStep=0
+function tutorialPage(i){
+ const pages=[
+ ['A quick tour?','Learn how to capture ideas, connect them and organize your boards. You can skip this and reopen the tour from Settings.', ['IdeaWeave','5 short steps']],
+ ['Start with an idea','Click an empty spot and type. Enter finishes the idea. Shift + Enter adds a new line inside it.', ['Click','Type','Enter']],
+ ['Connect your thoughts','Right-drag between ideas to connect them. Click a free arrow tip to add text, or press Tab while typing to branch to the right.', ['Idea','Right-drag','Next idea']],
+ ['Choose a tool','Hold the tool key and flick. Release for one use, or start drawing while holding the key to keep the tool. Tap the tool key to reset.',[keyLabel(config.key)+' · Tools',keyLabel(extra.colour.key)+' · Colour',keyLabel(extra.object.key)+' · Actions']],
+ ['Move around','Scroll to zoom and middle-drag to pan. Drag over any part of an object to select it. Open the keyboard menu for shortcuts.', ['Scroll','Middle-drag','Select']],
+ ['Keep boards together','Click the board name to create folders and move boards. Changes save on this device. Use Files to export one board or back up the whole library.', ['Boards','Folders','Files']]
+ ]
+ tourStep=i
+ const [title,body,tips]=pages[i]
+ $('#step6').textContent=i?'Step '+i+' of 5':'Welcome'
+ $('#tTitle').textContent=title;$('#tBody').textContent=body
+ const area=$('#tutorial .sample');area.replaceChildren()
+ for(const tip of tips)el5('kbd',area,tip)
+ $('#next6').textContent=!i?'Start tutorial':i===5?'Open board':'Next'
+ $('#back6').hidden=!i
+}
+function showTutorial(){hub.close();tutorialPage(0);tour.showModal();$('#next6').focus()}
+function endTutorial(){try{localStorage.setItem(tourKey,'done')}catch{}tour.close();dismissIntro()}
+$('#next6').onclick=()=>tourStep===5?endTutorial():tutorialPage(tourStep+1)
+$('#skip6').onclick=endTutorial
+$('#back6').onclick=()=>tutorialPage(tourStep-1)
+tour.oncancel=e=>{e.preventDefault();endTutorial()}
+function startupTutorial(){
+ try{if(localStorage.getItem(tourKey)!=='done')showTutorial()}catch{}
+}
+let folder6='all',term6=''
+function folderName(k){return catalog.folders.find(f=>f.id===k)?.name||'Unfiled'}
+function folderOptions(parent,value,filter=false){
+ const s=el5('select',parent,'','folder5')
+ s.setAttribute('aria-label',filter?'Filter boards by folder':'Move board to folder')
+ if(filter)s.add(new Option('All boards','all'))
+ s.add(new Option('Unfiled',''))
+ for(const f of catalog.folders)s.add(new Option(f.name,f.id))
+ if(filter)s.add(new Option('Archive','archive'))
+ s.value=value||''
+ return s
+}
+function destination6(){return catalog.folders.some(f=>f.id===folder6)?folder6:''}
+function saveFolders(folders,boards=catalog.boards){persistCatalog({...catalog,folders,boards})}
+function renameFolder(f,name){
+ name=name.trim()
+ if(!name||catalog.folders.some(o=>o.id!==f?.id&&o.name.toLowerCase()===name.toLowerCase()))throw Error('Enter a unique folder name.')
+ const k=f?.id||id()
+ saveFolders(f?catalog.folders.map(o=>o.id===k?{id:k,name}:o):[...catalog.folders,{id:k,name}])
+ term6='';folder6=k;openHub()
+}
+function updateBoard6(b,patch){
+ persistCatalog({...catalog,boards:catalog.boards.map(o=>o.id===b.id?{...o,...patch}:o)})
+}
+function boardPage(){
+ const top=row5(),folders=folderOptions(top,folder6,true),search=field5(top,term6,'Search board names')
+ folders.onchange=()=>{folder6=folders.value;term6='';openHub()}
+ const editor=el5('div',page5)
+ function editFolder(f){
+ editor.replaceChildren()
+ const line=row5(editor),field=field5(line,f?.name||'','Folder name')
+ const save=btn5(line,f?'Rename':'Create',()=>renameFolder(f,field.value),'mint')
+ if(f)btn5(line,'Dissolve folder',()=>{
+ saveFolders(catalog.folders.filter(o=>o.id!==f.id),catalog.boards.map(o=>o.folder===f.id?{...o,folder:''}:o))
+ folder6='';openHub()
+ })
+ btn5(line,'Cancel',()=>editor.replaceChildren())
+ if(f)el5('small',editor,'Dissolving a folder moves its boards to Unfiled.')
+ field.onkeydown=e=>{if(e.key==='Enter')save.click()};field.focus()
+ }
+ const tools=row5()
+ btn5(tools,'New folder',()=>editFolder())
+ const currentFolder=catalog.folders.find(o=>o.id===folder6)
+ if(currentFolder)btn5(tools,'Edit folder',()=>editFolder(currentFolder))
+ const boardName=field5(tools,'','New board name')
+ const add=btn5(tools,'New board',()=>createBoard(boardName.value),'mint')
+ boardName.onkeydown=e=>{if(e.key==='Enter')add.click()}
+ const list=el5('div',page5,'','library5')
+ const status=el5('div',page5,'','muted')
+ function renderLibrary(){
+ list.replaceChildren()
+ const boards=catalog.boards.filter(b=>(folder6==='archive'?b.archived:!b.archived&&(folder6==='all'||(b.folder||'')===folder6))&&b.name.toLowerCase().includes(term6.toLowerCase()))
+ for(const b of boards){
+ const current=b.id===catalog.active
+ const tile=el5('div',list,'','boardTile'+(current?' current':''))
+ const open=btn5(tile,b.name,()=>{if(b.archived){updateBoard6(b,{archived:false});folder6='all'}activateBoard(b.id)},'wide')
+ el5('small',open,(current?'Current · ':'')+folderName(b.folder)+(b.archived?' · Restore and open':''))
+ btn5(tile,'Manage',()=>{
+ editor.replaceChildren()
+ const panel=el5('div',editor,'','manage'),row=row5(panel)
+ const field=field5(row,b.name,'Board name'),move=folderOptions(row,b.folder)
+ btn5(row,'Save',()=>{
+ if(!field.value.trim())throw Error('Enter a board name.')
+ updateBoard6(b,{name:field.value.trim(),folder:move.value});term6='';if(!b.archived&&folder6!=='all')folder6=move.value;openHub()
+ },'mint')
+ const actions=row5(panel)
+ btn5(actions,'Duplicate',()=>{
+ mustSave()
+ const state=JSON.parse(localStorage.getItem(boardKey(b.id)))
+ createBoard(b.name+' copy',{...state,document:b.document,outline:b.outline},b.folder||'')
+ })
+ if(!current)btn5(actions,b.archived?'Restore':'Archive',()=>{updateBoard6(b,{archived:!b.archived});openHub()})
+ else el5('small',panel,'Open a different board before archiving this one.')
+ btn5(actions,'Cancel',()=>editor.replaceChildren())
+ field.select()
+ })
+ }
+ status.textContent=boards.length+' '+(boards.length===1?'board':'boards')+' · Saved on this device'
+ if(!boards.length)el5('p',list,'No boards here yet.','muted')
+ }
+ search.oninput=()=>{term6=search.value;renderLibrary()};renderLibrary()
+ const actions=row5()
+ btn5(actions,'Find on board',()=>{hub.close();openFind()})
+ btn5(actions,'Fit board',()=>{hub.close();fit()})
+ btn5(actions,'Hide controls',()=>{hub.close();document.body.classList.add('clean');notifyBoard('Press H or Escape to show controls.')})
+}
+async function backupLibrary(){
+ mustSave()
+ const boards=catalog.boards.map(b=>({...b,state:JSON.parse(localStorage.getItem(boardKey(b.id)))}))
+ const assets=await embedded(boards.flatMap(b=>b.state.items))
+ const data={format:'Quickboard library',version:1,folders:catalog.folders,boards,assets}
+ download5(new Blob([JSON.stringify(data)],{type:'application/json'}),'qblibrary','Quickboard library')
+}
+async function restoreLibrary(data){
+ if(data?.format!=='Quickboard library'||data.version!==1||!Array.isArray(data.boards)||!data.boards.length||!Array.isArray(data.folders))throw Error('Invalid Quickboard library.')
+ const folders=new Map(),additions=[],assets=data.assets||{}
+ for(const f of data.folders){
+ if(typeof f.name!=='string'||!f.name.trim())throw Error('Invalid folder.')
+ let name=f.name,i=2
+ while([...catalog.folders,...additions].some(o=>o.name===name))name=f.name+' ('+(i++)+')'
+ const folder={id:id(),name};folders.set(f.id,folder.id);additions.push(folder)
+ }
+ const incoming=data.boards.map(b=>{
+ const {items,x,y,z}=b.state
+ const board={format:'Quickboard',version:1,name:b.name,items,x,y,z,assets}
+ validateNative(board)
+ const views=Array.isArray(b.views)?b.views.filter(v=>typeof v.name==='string'&&[v.x,v.y,v.z].every(Number.isFinite)&&v.z>0&&v.z<=4):[]
+ return {board,meta:{name:b.name,id:id(),folder:folders.get(b.folder)||'',archived:!!b.archived,document:typeof b.document==='string'?b.document:'',outline:cleanOutline(b.outline),views}}
+ })
+ const remap=new Map(),written=[]
+ for(const v of incoming)await unpackImages(v.board,remap)
+ try{
+ for(const {board,meta} of incoming){
+ const {items,x,y,z}=board,k=boardKey(meta.id)
+ localStorage.setItem(k,JSON.stringify({items,x,y,z}));written.push(k)
+ }
+ saveFolders([...catalog.folders,...additions],[...catalog.boards,...incoming.map(v=>v.meta)])
+ }catch(err){for(const k of written)localStorage.removeItem(k);throw err}
+ folder6='all';term6='';openHub();notifyBoard('Imported '+incoming.length+' boards as copies.')
+}
+$('#libraryImport').onchange=async e=>{
+ const file=e.target.files[0];e.target.value=''
+ if(file)try{await restoreLibrary(JSON.parse(await file.text()))}catch(err){err5(err)}
+}
+const writing=$('#writing'),draftDesk=$('#draftDesk')
+let writingMode='outline'
+function renderWriting(){
+ const state=currentBoard()
+ draftDesk.value=state.document||''
+ const list=$('#outlineList');list.replaceChildren()
+ const outline=state.outline||[]
+ function move(from,to){
+ const next=[...outline];next.splice(to,0,next.splice(from,1)[0])
+ updateBoard6(state,{outline:next});renderWriting()
+ }
+ outline.forEach((entry,index)=>{
+ const row=el5('li',list,entry.text)
+ row.draggable=true
+ row.ondragstart=e=>e.dataTransfer.setData('application/x-outline',String(index))
+ row.ondragover=e=>e.preventDefault()
+ row.ondrop=e=>{
+ e.preventDefault();const raw=e.dataTransfer.getData('application/x-outline'),from=Number(raw)
+ if(raw&&Number.isInteger(from)&&outline[from]&&from!==index)move(from,index)
+ }
+ const actions=el5('div',row)
+ for(const [name,offset] of [['Move up',-1],['Move down',1]])if(outline[index+offset])btn5(actions,name,()=>move(index,index+offset))
+ btn5(actions,'Remove',()=>{updateBoard6(state,{outline:outline.filter((_,i)=>i!==index)});renderWriting()})
+ })
+}
+function writingTab(mode){
+ writingMode=mode
+ $('#outlineDesk').hidden=mode!=='outline';draftDesk.hidden=mode!=='document'
+ $('#outlineTab').classList.toggle('active',mode==='outline');$('#documentTab').classList.toggle('active',mode==='document')
+}
+function openWriting(){hub.close();writing.hidden=false;renderWriting();writingTab(writingMode)}
+$('#outlineTab').onclick=()=>writingTab('outline')
+$('#documentTab').onclick=()=>writingTab('document')
+$('#hideWriting').onclick=()=>{writing.hidden=true}
+draftDesk.oninput=()=>{
+ try{updateBoard6(currentBoard(),{document:draftDesk.value})}catch(err){err5(err)}
+}
+$('#captureIdeas').onclick=()=>{
+ const board=currentBoard(),existing=board.outline||[]
+ const ideas=selected().filter(o=>o.text&&!existing.some(entry=>entry.source===o.id))
+ if(!ideas.length)return notifyBoard('Select text ideas on the canvas first.')
+ updateBoard6(board,{outline:[...existing,...ideas.map(o=>({source:o.id,text:o.text}))]});renderWriting()
+}
+$('#copyOutline').onclick=()=>{
+ const b=currentBoard(),lines=(b.outline||[]).map((o,i)=>(i+1)+'. '+o.text)
+ if(!lines.length)return
+ updateBoard6(b,{document:[b.document,lines.join('\n\n')].filter(Boolean).join('\n\n')});renderWriting();writingTab('document')
+}
+
+function cleanOutline(value){return Array.isArray(value)?value.filter(o=>typeof o?.text==='string').map(o=>({text:o.text,source:typeof o.source==='string'?o.source:null})):[]}
+button('#dock','Writing desk','M4 4h16v16H4zM9 4v16M12 8h5m-5 4h5m-5 4h5',openWriting)
 initBoards();syncWheel();window.onresize=resize;resize()
+if(!window.quickboardSelfTest)startupTutorial()
+
 </script></html>
+
 
